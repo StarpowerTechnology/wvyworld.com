@@ -129,9 +129,14 @@ async function start(){ const first=location.hash.slice(1);
 
   // --- scrolling by hand
   function pick(cx,cy){ let best=null, bd=1e9; pads.forEach((a,i)=>{ const r=a.getBoundingClientRect(), d=Math.hypot(cx-r.x-r.width/2,cy-r.y-r.height/2)-r.width/2; if(d<0&&d<bd||bd>=0&&d<bd&&PLANETS[i].ready){ bd=d; best=i; } }); return best; } // the planet under the pointer, else the nearest open one
-  function scroll(px,cx,cy){ if(fly||free2()||!warmed||made) return; lastMove=now(); if(play){ if(play.t<.05) return; play=null; xt=x; dress(); }
-    if(!world){ if(px<=0||shut) return; const i=pick(cx,cy); if(i===null) return; if(!PLANETS[i].ready){ if(uni.list[i].kick<.1) uni.list[i].kick=1; return; } if(!can(PLANETS[i].id)) return; world=PLANETS[i].id; ahead(world); x=xt=0; push(world); dress(); }
-    xt=Et(xt+px/(2*page2()),0,LEN[world]); }
+  // one scroll in space is a whole flight to the planet under it, and one scroll up from where you land is the whole flight back: nobody is ever left halfway
+  let pull=1, push2=0, pushAt=-9; const flying=()=>!!play&&!(play.b===DIVE&&x>DIVE*.92)&&(play.a<DIVE-1e-6||play.b<DIVE-1e-6||play.b>starts[N-1]&&world==="about"); // once the world has filled the screen, scrolling belongs to the visitor again
+  const firm=px=>{ const t=now(); if(t-pushAt>.3||push2*px<0) push2=0; pushAt=t; push2+=px; if(Math.abs(push2)<24) return false; push2=0; return true; };
+  function scroll(px,cx,cy){ if(fly||free2()||!warmed||made||flying()) return; lastMove=now();
+    if(!world){ if(shut||!firm(px)) return; const i=pick(cx,cy); if(i===null) return; if(!PLANETS[i].ready){ if(uni.list[i].kick<.1) uni.list[i].kick=1; return; } return enter(PLANETS[i].id); }
+    if(play){ if(play.t<.05) return; play=null; xt=Math.max(x,DIVE); dress(); }
+    if(px<0&&xt<=DIVE+.02){ xt=DIVE; if(firm(px)) leave(); return; }
+    xt=Et(xt+px/(2*page2()),DIVE,LEN[world]); }
 
   const live=(p,k,g)=>{ // a held camera: breath, small corrections, a slow look round when nobody moves
     const nz=(r,o)=>Nr(T*r+o), deg=Math.PI/180, l=pointer&&!touch&&!calm?[(pointer[0]-.5)*(1-idle),(pointer[1]-.5)*(1-idle)]:[0,0]; live.x+=(l[0]-live.x)*live.f; live.y+=(l[1]-live.y)*live.f; const q=v2(p.q);
@@ -143,11 +148,14 @@ async function start(){ const first=location.hash.slice(1);
   let view=[0,0,innerWidth,innerHeight], box=view;
   function frameRoom(dt,e,kind,f){ const W2=innerWidth, H2=innerHeight, goal=mode!=="track"||kind==="up"?0:kind==="settle"?Bt(.2,1,f):Bt(.5,1,x/DIVE); asm=calm?Math.round(goal):Et(asm+Et(goal-asm,-dt*1.1,dt*1.1)); chat.assemble(asm); const R=chat.room(), top=84*Bt(0,.6,zoom), m=soft(asm); view=[R[0]*m,(R[1]+top)*m,Dt(W2,R[2],m),Dt(H2,R[3]-top,m)]; box=asm>=1?R:[0,0,W2,H2]; document.body.style.setProperty("--room",R[0]+"px"); }
 
+  let odd2=0; const waiting=on=>{ const W1=$("wait"); if(on!==waiting.on) W1.classList.toggle("on",waiting.on=on); if(on){ const n=guests[world].g.steps; if(n!==waiting.n) W1.firstElementChild.style.transform=`scaleX(${1-Math.pow(.8,waiting.n=n)})`; } };
   function frame(dt){ nth++;
     const a=w/h; $n.uTime.value=T; born+=dt; veil=Math.max(0,veil-dt*1.6); live.f=1-Math.exp(-dt*3); const resting=!calm&&now()-Math.max(lastMove,lastKey)>3; idle+=((resting?1:0)-idle)*(1-Math.exp(-dt*1.1));
     // ---- where are we on the track
     if(fly) fly.t=Math.min(1,fly.t+dt/fly.dur); const f=fly?ease(fly.t):0, K=calm?0:.55+.3*idle;
-    const lim=world&&!fly?cap():1e9; if(play){ const nt=Math.min(1,play.t+dt/play.dur); if(play.b<play.a||Dt(play.a,play.b,soft(nt))<=lim) play.t=nt; x=xt=Dt(play.a,play.b,soft(play.t)); if(play.t>=1){ play=null; lastMove=now(); dress(); } } else if(world&&mode==="track"&&!fly){ if(Math.abs(glide)>.002&&held.size===0){ xt=Et(xt+glide*dt,0,LEN[world]); glide*=Math.exp(-dt*3.2); } x=Math.min(lim,x+(xt-x)*(1-Math.exp(-dt*(calm?60:4.6)))); }
+    const lim=world&&!fly?cap():1e9; const slow=play&&play.b>play.a&&lim<1e8?Et((lim-x)/(DIVE*.22)):1, late=slow<.6; pull+=(slow-pull)*(1-Math.exp(-dt*(slow<pull?9:2.2))); waiting(late); // a world still being built: ease off and drift, never stop dead
+    if(play){ const nt=Math.min(1,play.t+dt/play.dur*pull); if(play.b<play.a||Dt(play.a,play.b,soft(nt))<=lim) play.t=nt; x=xt=Dt(play.a,play.b,soft(play.t)); if(play.t>=1){ play=null; lastMove=now(); dress(); } } else if(world&&mode==="track"&&!fly){ if(Math.abs(glide)>.002&&held.size===0){ xt=Et(xt+glide*dt,DIVE,LEN[world]); glide*=Math.exp(-dt*3.2); } x=Math.min(lim,x+(xt-x)*(1-Math.exp(-dt*(calm?60:4.6)))); }
+    if(world==="about"&&!play&&!fly&&mode==="track"&&xt>starts[N-1]+.02&&xt<LEN.about-1e-6) to(LEN.about,5); // past the last slide the way out to space plays by itself
     if(world&&!play&&!fly&&mode==="track"&&(xt<=0&&x<.004||world==="about"&&xt>=LEN.about-1e-6&&x>LEN.about-.004)) arrive();
     const e=world?soft(Et(x/DIVE)):0, inB=world==="open-source", V=guests[world], kind=fly?.kind;
     if(!inB||air<1){ const p=story.rest(a); home=live(p,K,1.3); }
@@ -253,6 +261,8 @@ async function start(){ const first=location.hash.slice(1);
   addEventListener("pointerdown",e=>{ dragged=false; if(chat.holds(e.target)) return; if(e.pointerType!=="touch"||free2()||!e.isPrimary) return; touch=true; glide=0; swipe={id:e.pointerId,y:e.clientY,y0:e.clientY,x0:e.clientX,t:now(),v:0}; });
   addEventListener("pointermove",e=>{ if(!swipe||e.pointerId!==swipe.id) return; if(Math.abs(e.clientY-swipe.y0)>10) dragged=true; if(!dragged) return; const dy=swipe.y-e.clientY, t=now(); swipe.v=Dt(swipe.v,dy/Math.max(.008,t-swipe.t),.4); swipe.y=e.clientY; swipe.t=t; scroll(dy*1.9,swipe.x0,swipe.y0); });
   for(const n of ["pointerup","pointercancel"]) addEventListener(n,e=>{ if(swipe&&e.pointerId===swipe.id){ if(world&&dragged&&!play) glide=Et(swipe.v*1.9/(2*page2()),-3,3); swipe=null; shut=false; } });
+  // a click that just misses a planet still counts
+  canvas.addEventListener("click",e=>{ if(world||fly||free2()||!warmed||dragged) return; const i=pick(e.clientX,e.clientY); if(i===null) return; const q=pads[i].getBoundingClientRect(); if(Math.hypot(e.clientX-q.x-q.width/2,e.clientY-q.y-q.height/2)<q.width/2+28) pads[i].click(); });
   canvas.addEventListener("pointerdown",e=>{ touch=e.pointerType==="touch"; if(!free2()) return; canvas.setPointerCapture(e.pointerId); held.set(e.pointerId,[e.clientX,e.clientY]); pinch=0; });
   canvas.addEventListener("pointermove",e=>{ const l=held.get(e.pointerId); if(!l||!free2()) return; const dx=e.clientX-l[0], dy=e.clientY-l[1]; held.set(e.pointerId,[e.clientX,e.clientY]);
     if(held.size===1){ const g=(mode==="wander"?camB:mode==="visit"?camG:camera).fov/50*.0042; ship().look(dx*g,dy*g); } else { const [p,r]=[...held.values()], d=Math.hypot(p[0]-r[0],p[1]-r[1]); if(pinch){ ship().zoom(pinch/d); readout(); } pinch=d; } });
@@ -270,7 +280,7 @@ async function start(){ const first=location.hash.slice(1);
 
   // --- draw loop; the picture size follows the speed of the machine
   let last=0, warm=0;
-  const tick=t=>{ requestAnimationFrame(tick); const real=(t-last)/1e3, dt=Math.min(real,.08); last=t; T+=dt; if(refit){ refit=false; resize(); guests.chat.dirty=true; still2=0; } frame(dt); warm+=dt; const want=!world&&!fly&&mode==="track"?paceS:paceW; if(want!==pace){ pace=want; pace.calm=0; pace.ms=16; warm=.5; refit=true; }
+  const tick=t=>{ requestAnimationFrame(tick); if(waiting.on&&++odd2%3) return; const real=(t-last)/1e3, /* while a world is being built, space draws less often and leaves it the graphics chip */ dt=Math.min(real,.08); last=t; T+=dt; if(refit){ refit=false; resize(); guests.chat.dirty=true; still2=0; } frame(dt); warm+=dt; const want=!world&&!fly&&mode==="track"?paceS:paceW; if(want!==pace){ pace=want; pace.calm=0; pace.ms=16; warm=.5; refit=true; }
     if(warm>1.5&&pace.frame(real,!fly&&!play&&!guests[world])){ refit=true; if(pace.px<pace.start*.7) weak=true; } rack.quota=weak?1:pace.ms<17.6?3:2; };
   const jump=(id,X)=>{ world=id; x=xt=X; play=fly=null; mode="track"; air=0; dress(); };
   if(window.__still){ warmed=true; window.__still({ gl, fly:()=>fly, step(dt,n=1){ for(let i=0;i<n;i++){ T+=dt; frame(dt); } return [world,+x.toFixed(2),+s.toFixed(2),fly?.t]; }, fall, GAS, detail, jump(id,X){ born=9; asm=id==="chat"?1:0; if(!asm) chat.assemble(0); for(const q of Object.values(guests)) q.ramp=1; T=Math.max(T,20); jump(id,X); }, DIVE, LEN, xOf, guests, chat, uni, T:()=>T, go, leave, roam, scroll, get asm(){ return asm; }, get info(){ return {mode,air}; } }); cardsOn=true; $("loader").remove(); return; }
@@ -284,6 +294,6 @@ async function start(){ const first=location.hash.slice(1);
   if(guests[id]&&can(id)) jump(id,DIVE); else if(id==="open-source"||id===MODEL.id) jump("open-source",id==="open-source"?DIVE:LEN["open-source"]); else if(i>=0&&i<N-1) jump("about",xOf(i)); else jump(null,0);
   born=9; frame(.016); bar(1); await new Promise(r=>setTimeout(r,180)); warmed=true; requestAnimationFrame(t=>{ last=t; tick(t); opened(); });
   if(id==="chat") chat.boot(); // the other worlds are built one at a time once the page has settled, never two at once
-  setTimeout(async()=>{ for(const q of [guests.research,guests.contact,guests.chat]){ await q.g.load(); await new Promise(r=>setTimeout(r,800)); } },weak?4000:1500);
+  setTimeout(async()=>{ for(const q of [guests.research,guests.contact,guests.chat]){ while(guests[world]&&guests[world]!==q&&!guests[world].g.ready&&!guests[world].g.failed) await new Promise(r=>setTimeout(r,300)); await q.g.load(); await new Promise(r=>setTimeout(r,800)); } },weak?2500:600); // the world you are flying to is always built first
 }
 start().catch(e=>{ console.error(e); document.body.classList.add("plain"); });
