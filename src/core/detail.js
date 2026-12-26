@@ -11,6 +11,6 @@ export function makeDetail(scene){ const L=[], low={}, c=new Vector3(), s=new Ve
     const moves=!m.frustumCulled, ball=new Sphere(); if(!m.boundingSphere) m.computeBoundingSphere(); ball.copy(m.boundingSphere); let size=0; for(let i=0,e=m.instanceMatrix.array;i<20;i++){ const o=Math.floor(i/20*m.count)*16; size=Math.max(size,s.set(e[o],e[o+1],e[o+2]).length(),s.set(e[o+4],e[o+5],e[o+6]).length()); } f.boundingSphere=g.boundingSphere; L.push({m,near:g,far:f,ball,moves,size:size||.05}); }
   scene.traverse(o=>{ if(o.isMesh) add(o); });
   /** bent: the ground is curved into a planet right now, so nothing is where its box says */
-  return { list:L, update(camera,height,bent){ const px=height/(2*Math.tan(camera.fov*Math.PI/360)); look.set(0,0,-1).applyQuaternion(camera.quaternion);
-    for(const o of L){ c.copy(o.ball.center).applyMatrix4(o.m.matrixWorld); const k=o.m.matrixWorld.getMaxScaleOnAxis(), r=o.ball.radius*k+(o.moves?1.2:0), d=Math.max(.4,c.distanceTo(camera.position)-r), p=o.size*k*px/d; let on=p>(bent?1.5:.85);
+  return { list:L, update(camera,height,bent,only=-1){ const px=height/(2*Math.tan(camera.fov*Math.PI/360)); look.set(0,0,-1).applyQuaternion(camera.quaternion);
+    for(const o of L){ if(!(o.m.layers.mask&only)) continue; c.copy(o.ball.center).applyMatrix4(o.m.matrixWorld); const k=o.m.matrixWorld.getMaxScaleOnAxis(), r=o.ball.radius*k+(o.moves?1.2:0), d=Math.max(.4,c.distanceTo(camera.position)-r), p=o.size*k*px/d; let on=p>(bent?1.5:.85);
       if(on&&o.moves&&!bent&&c.sub(camera.position).dot(look)<-r) on=false; o.m.visible=on; const g=p<5.5?o.far:o.near; if(o.m.geometry!==g) o.m.geometry=g; } } }; }

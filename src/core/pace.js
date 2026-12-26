@@ -1,6 +1,6 @@
 // Keeps things smooth: a budget of pixels that shrinks when frames come late and grows back carefully when there is room.
 export class Pace{
-  constructor(px,most=px*1.7){ this.px=px; this.least=px*.42; this.most=most; this.top=most; this.ms=16; this.calm=0; }
+  constructor(px,most=px*1.7){ this.px=this.start=px; this.least=px*.42; this.most=most; this.top=most; this.ms=16; this.calm=0; }
   /** pixels per CSS pixel for a picture of w by h */
   ratio(w,h,dpr){ return Math.min(dpr||1,Math.sqrt(this.px/(w*h))); }
   /** once per frame. Answers true when the picture should change size */

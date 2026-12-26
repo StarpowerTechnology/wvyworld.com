@@ -681,7 +681,7 @@ float coc(float dist) {
   return clamp(x * uAperture, -1.0, 1.0) * uMax * mix(1.0, mix(0.38, 0.13, uLook), smoothstep(50.0, 140.0, dist));
 }
 `,es=(i,t,e={})=>new He({vertexShader:Lg,fragmentShader:i,uniforms:t,defines:e,depthTest:!1,depthWrite:!1});
-function Za(i,t){let e=new te(new _s(2,2)),n=new In;n.add(e);let s=new Gi(-1,1,1,-1,0,1),r={type:1016,minFilter:1006,magFilter:1006,depthBuffer:!1},o=new we(4,4,{...r,depthBuffer:!0,samples:t>0?4:0});o.depthTexture=new Xi(4,4,1014);let a=new we(4,4,r),c=new we(4,4,r),l=Array.from({length:4},()=>[new we(4,4,r),new we(4,4,r)]),h={uNear:{value:.1},uFar:{value:300},uFocus:{value:6},uAperture:{value:1.2},uMax:{value:14},uLook:{value:0}},f=es(`
+function Za(i,t){let e=new te(new _s(2,2)),n=new In;n.add(e);let s=new Gi(-1,1,1,-1,0,1),r={type:1016,minFilter:1006,magFilter:1006,depthBuffer:!1},o=new we(4,4,{...r,depthBuffer:!0,samples:t>0?4:2});o.depthTexture=new Xi(4,4,1014);let a=new we(4,4,r),c=new we(4,4,r),l=Array.from({length:4},()=>[new we(4,4,r),new we(4,4,r)]),h={uNear:{value:.1},uFar:{value:300},uFocus:{value:6},uAperture:{value:1.2},uMax:{value:14},uLook:{value:0}},f=es(`
     ${Ya}
     uniform sampler2D tColor, tDepth; uniform vec2 uTexel; varying vec2 vUv;
     void main() {
@@ -729,7 +729,7 @@ function Za(i,t){let e=new te(new _s(2,2)),n=new In;n.add(e);let s=new Gi(-1,1,1
     }`,{tIn:{value:null},uDir:{value:new bt}}),g=es(`
     ${Ya}
     uniform sampler2D tColor, tDepth, tDof, tB0, tB1, tB2, tB3;
-    uniform float uTime, uFlash, uFade; varying vec2 vUv;
+    uniform float uTime, uFlash, uFade, uFlat; varying vec2 vUv;
     // Khronos PBR neutral: filmic roll-off that keeps the yarn colours true
     vec3 neutral(vec3 c) {
       const float start = 0.6, desat = 0.2;
@@ -746,10 +746,11 @@ function Za(i,t){let e=new te(new _s(2,2)),n=new In;n.add(e);let s=new Gi(-1,1,1
     }
     void main() {
       vec3 sharp = texture2D(tColor, vUv).rgb;
-      float c = abs(coc(viewDist(texture2D(tDepth, vUv).x)));
+      vec3 col = sharp;
+      if (uFlat < 0.5) { float c = abs(coc(viewDist(texture2D(tDepth, vUv).x)));
       vec4 dof = texture2D(tDof, vUv);
       float k = smoothstep(0.35, 2.0, max(c, dof.a));
-      vec3 col = mix(sharp, dof.rgb, k);
+      col = mix(sharp, dof.rgb, k); }
       vec3 bloom = texture2D(tB0, vUv).rgb + texture2D(tB1, vUv).rgb + texture2D(tB2, vUv).rgb + texture2D(tB3, vUv).rgb;
       col += bloom * mix(0.10, 0.085, uLook);
       col *= 1.16;
@@ -768,7 +769,7 @@ function Za(i,t){let e=new te(new _s(2,2)),n=new In;n.add(e);let s=new Gi(-1,1,1
       float n = fract(sin(dot(vUv * 1000.0 + fract(uTime * 7.31), vec2(12.9898, 78.233))) * 43758.5453);
       col += (n - 0.5) * 0.012;
       gl_FragColor = vec4(col * uFade, 1.0);
-    }`,{...h,tColor:{value:o.texture},tDepth:{value:o.depthTexture},tDof:{value:c.texture},tB0:{value:l[0][0].texture},tB1:{value:l[1][0].texture},tB2:{value:l[2][0].texture},tB3:{value:l[3][0].texture},uTime:{value:0},uFlash:{value:0},uFade:{value:1}}),d=(E,D,z)=>{e.material=E,i.setRenderTarget(D),z&&(i.setViewport(...z),i.setScissor(...z),i.setScissorTest(!0)),i.render(n,s),z&&i.setScissorTest(!1)},u=new we(1,1,{depthBuffer:!1}),y=es(`
+    }`,{...h,tColor:{value:o.texture},tDepth:{value:o.depthTexture},tDof:{value:c.texture},tB0:{value:l[0][0].texture},tB1:{value:l[1][0].texture},tB2:{value:l[2][0].texture},tB3:{value:l[3][0].texture},uTime:{value:0},uFlash:{value:0},uFlat:{value:0},uFade:{value:1}}),d=(E,D,z)=>{e.material=E,i.setRenderTarget(D),z&&(i.setViewport(...z),i.setScissor(...z),i.setScissorTest(!0)),i.render(n,s),z&&i.setScissorTest(!1)},u=new we(1,1,{depthBuffer:!1}),y=es(`
     ${Ya}
     uniform sampler2D tDepth; uniform vec2 uAt, uPx;
     void main() {
@@ -779,7 +780,7 @@ function Za(i,t){let e=new te(new _s(2,2)),n=new In;n.add(e);let s=new Gi(-1,1,1
       float d = (n < 3.0 && s[0] > m * 1.25) ? m2 : m;
       float v = clamp(log2(d / 0.1) / 14.0, 0.0, 0.9999);
       gl_FragColor = vec4(floor(v * 255.0) / 255.0, fract(v * 255.0), 0.0, 1.0);
-    }`,{uNear:h.uNear,uFar:h.uFar,uFocus:h.uFocus,uAperture:h.uAperture,uMax:h.uMax,uLook:h.uLook,tDepth:{value:o.depthTexture},uAt:{value:new bt},uPx:{value:new bt}}),x=i.getContext(),b=new Uint8Array(4),v=null,S=null,w=null,A=4,M=4;return{picture:{color:o.texture,depth:o.depthTexture},distanceAt(E,D){if(S){if(x.clientWaitSync(S,0,0)===x.TIMEOUT_EXPIRED)return null;x.deleteSync(S),S=null,x.bindBuffer(x.PIXEL_PACK_BUFFER,v),x.getBufferSubData(x.PIXEL_PACK_BUFFER,0,b),x.bindBuffer(x.PIXEL_PACK_BUFFER,null),w=.1*Math.pow(2,14*(b[0]+b[1]/255)/255)}else w=null;return y.uniforms.uAt.value.set(E,D),y.uniforms.uPx.value.set(.014*M/A,.014),d(y,u),v=v||x.createBuffer(),x.bindBuffer(x.PIXEL_PACK_BUFFER,v),x.bufferData(x.PIXEL_PACK_BUFFER,4,x.STREAM_READ),x.readPixels(0,0,1,1,x.RGBA,x.UNSIGNED_BYTE,0),x.bindBuffer(x.PIXEL_PACK_BUFFER,null),S=x.fenceSync(x.SYNC_GPU_COMMANDS_COMPLETE,0),x.flush(),i.setRenderTarget(null),w},setSize(E,D){A=E,M=D,o.setSize(E,D);let z=Math.max(2,E>>1),X=Math.max(2,D>>1);a.setSize(z,X),c.setSize(z,X),f.uniforms.uTexel.value.set(1/E,1/D),p.uniforms.uTexel.value.set(1/z,1/X),h.uMax.value=Math.max(5,X*.032),l.forEach(([P,F],V)=>{let Y=Math.max(2,E>>V+2),W=Math.max(2,D>>V+2);P.setSize(Y,W),F.setSize(Y,W)})},render(E,D,z){let X=z.rect||null;h.uNear.value=D.near,h.uFar.value=D.far,h.uFocus.value=z.focus,h.uAperture.value=z.aperture,g.uniforms.uTime.value=z.time,g.uniforms.uFlash.value=z.flash||0,g.uniforms.uFade.value=z.fade??1,h.uLook.value=z.look||0,i.setRenderTarget(o),z.draw(),d(f,a),d(p,c);let P=o.texture,F=A,V=M;l.forEach(([Y,W],J)=>{m.uniforms.tIn.value=P,m.uniforms.uTexel.value.set(1/F,1/V),m.uniforms.uThresh.value=J===0?1.15:0,d(m,Y),_.uniforms.tIn.value=Y.texture,_.uniforms.uDir.value.set(1/Y.width,0),d(_,W),_.uniforms.tIn.value=W.texture,_.uniforms.uDir.value.set(0,1/Y.height),d(_,Y),P=Y.texture,F=Y.width,V=Y.height}),i.setRenderTarget(null),d(g,null,X||[0,0,A,M])}}}
+    }`,{uNear:h.uNear,uFar:h.uFar,uFocus:h.uFocus,uAperture:h.uAperture,uMax:h.uMax,uLook:h.uLook,tDepth:{value:o.depthTexture},uAt:{value:new bt},uPx:{value:new bt}}),x=i.getContext(),b=new Uint8Array(4),v=null,S=null,w=null,A=4,M=4;return{picture:{color:o.texture,depth:o.depthTexture},distanceAt(E,D){if(S){if(x.clientWaitSync(S,0,0)===x.TIMEOUT_EXPIRED)return null;x.deleteSync(S),S=null,x.bindBuffer(x.PIXEL_PACK_BUFFER,v),x.getBufferSubData(x.PIXEL_PACK_BUFFER,0,b),x.bindBuffer(x.PIXEL_PACK_BUFFER,null),w=.1*Math.pow(2,14*(b[0]+b[1]/255)/255)}else w=null;return y.uniforms.uAt.value.set(E,D),y.uniforms.uPx.value.set(.014*M/A,.014),d(y,u),v=v||x.createBuffer(),x.bindBuffer(x.PIXEL_PACK_BUFFER,v),x.bufferData(x.PIXEL_PACK_BUFFER,4,x.STREAM_READ),x.readPixels(0,0,1,1,x.RGBA,x.UNSIGNED_BYTE,0),x.bindBuffer(x.PIXEL_PACK_BUFFER,null),S=x.fenceSync(x.SYNC_GPU_COMMANDS_COMPLETE,0),x.flush(),i.setRenderTarget(null),w},setSize(E,D){A=E,M=D,o.setSize(E,D);let z=Math.max(2,E>>1),X=Math.max(2,D>>1);a.setSize(z,X),c.setSize(z,X),f.uniforms.uTexel.value.set(1/E,1/D),p.uniforms.uTexel.value.set(1/z,1/X),h.uMax.value=Math.max(5,X*.032),l.forEach(([P,F],V)=>{let Y=Math.max(2,E>>V+2),W=Math.max(2,D>>V+2);P.setSize(Y,W),F.setSize(Y,W)})},render(E,D,z){let X=z.rect||null;h.uNear.value=D.near,h.uFar.value=D.far,h.uFocus.value=z.focus,h.uAperture.value=z.aperture,g.uniforms.uTime.value=z.time,g.uniforms.uFlash.value=z.flash||0,g.uniforms.uFade.value=z.fade??1,h.uLook.value=z.look||0,i.setRenderTarget(o),z.draw(),g.uniforms.uFlat.value=z.flat?1:0,z.flat||(d(f,a),d(p,c));let P=o.texture,F=A,V=M;l.forEach(([Y,W],J)=>{m.uniforms.tIn.value=P,m.uniforms.uTexel.value.set(1/F,1/V),m.uniforms.uThresh.value=J===0?1.15:0,d(m,Y),_.uniforms.tIn.value=Y.texture,_.uniforms.uDir.value.set(1/Y.width,0),d(_,W),_.uniforms.tIn.value=W.texture,_.uniforms.uDir.value.set(0,1/Y.height),d(_,Y),P=Y.texture,F=Y.width,V=Y.height}),i.setRenderTarget(null),d(g,null,X||[0,0,A,M])}}}
 /* ============================================================================
    STITCHED LETTERS
    Each letter is a path of strokes. A knitted cord is grown along every stroke,
@@ -904,7 +905,7 @@ function makeStory(scene,world,lights){
     if(pick) pick.lines.forEach((l,li)=>{ let x=-pick.lw[li]*maxSmall/2; for(const i of l){ const o=st.words[i]; o.bx=x+o.w*maxSmall/2; o.by=top-total-S*.32-maxSmall*(1+1.8*li); o.s=maxSmall; x+=(o.w+.75)*maxSmall; } });
     return st.L={x:Dt(st.t.x,0,tall)*W/2,y:Math.min(Dt(st.t.y,st.t.ty??.5,tall)*H/2,H*.425-top-S*.05),size:S}; // never past the top edge
   };
-  function words(st,shown,k,time,dt,a,camera,pointer){
+  function words(st,shown,k,time,dt,a,camera,pointer){ if(st.still&&shown>=1) return;
     st.group.visible=shown>.001; if(!st.group.visible) return;
     const L=sortedLayout(st,a), p=pose(st,Dt(.5,k,st.t.stick??.72),a), td=p.td??st.t.d; // the words travel most of the way with the camera, so they stay framed but slide against the scene
     right.set(1,0,0).applyQuaternion(p.q); up.set(0,1,0).applyQuaternion(p.q); dir.set(0,0,-1).applyQuaternion(p.q);

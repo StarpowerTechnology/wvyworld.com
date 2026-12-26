@@ -14,6 +14,7 @@ import { GAS, cloudFall } from './worlds/chat-planet.js';
 import { makeChat } from './chat/chat.js';
 import { Pace } from './core/pace.js';
 import { makeDetail } from './core/detail.js';
+import { Postcard, Rack } from './core/postcards.js';
 import { Uni, arc } from './core/layout.js';
 const { $n, I, Et, Dt, Bt, HOLD, ease, Nr } = W, $=id=>document.getElementById(id), nap=()=>new Promise(r=>setTimeout(r,20));
 
@@ -24,7 +25,7 @@ const { $n, I, Et, Dt, Bt, HOLD, ease, Nr } = W, $=id=>document.getElementById(i
   Object.assign($("card"),{href:MODEL.card.url}); $("card").setAttribute("aria-label",MODEL.card.button+": "+MODEL.card.owner+"/"+MODEL.card.name);
 }
 
-async function start(){
+async function start(){ const first=location.hash.slice(1);
   const canvas=$("gl"), coarse=matchMedia("(pointer: coarse)").matches, calm=matchMedia("(prefers-reduced-motion: reduce)").matches, tier=coarse||Math.min(innerWidth,innerHeight)<520?0:1;
   W.rh(tier); const gl=new WebGLRenderer({canvas,antialias:false,powerPreference:"high-performance"});
   gl.shadowMap.enabled=true; gl.shadowMap.type=1; gl.shadowMap.autoUpdate=false; gl.setPixelRatio(1);
@@ -35,7 +36,7 @@ async function start(){
   // the worlds that bring their own renderer are built in their own threads, one after another, once the first picture is up
   const guests={}, still=!!window.__still; for(const [id,v] of Object.entries(VISIT)){ const z=v.stops[0](1.6), arr=p=>({pos:p.pos.toArray(),q:p.q.toArray(),fov:p.fov,focus:p.focus||20,ap:1}), G0=GUESTS[v.guest], far=G0.look.clone().multiplyScalar(G0.R*14).add(G0.c), fq=new PerspectiveCamera(); fq.position.copy(far); fq.lookAt(G0.c);
     const space={pos:far.toArray(),q:fq.quaternion.toArray(),fov:18,focus:200,ap:1,k:0,curve:v.curve(1e3),dt:.016}, land={...arr(z),k:1,curve:0,open:1,dt:.016}; const q=guests[id]={ id, v, vis:0, ramp:0, skip:id==="contact", o:null, g:makeGuest({extra:id==="contact"?pictures(CONTACT.links):null,id:v.guest,file:v.file,make:v.make,lite:!tier,local:still,warm:still?[]:id==="chat"?[land]:[space,{...arr(z),k:.5,curve:v.curve(1e3)*.5,dt:.016},land]}) }; q.g.size(Math.max(2,canvas.clientWidth),Math.max(2,canvas.clientHeight),devicePixelRatio||1); }
-  if(!still){ guests.research.g.load(); guests.contact.g.load(); } await nap(); const sky=W.hh(gl,scene,tier), lights=W.ah(scene,tier);
+  await nap(); const sky=W.hh(gl,scene,tier), lights=W.ah(scene,tier);
   await nap(); W.Flock.setup(CHAPTERS.find(c=>c.birds)?.birds||["flamingo"]); W.Flock.set(0); const isle=W.mh(scene); await nap(); const yacht=W.Th(scene); await nap(); const birds=W.bh(scene);
   await nap(); const sea=W.dh(scene,tier), wind=W.Ah(scene,tier); sea.uni.uYacht.value.set(W.Fe.x,W.Fe.z,W.Fe.yaw);
   lights.fill.color.set("#ffe6d8"); lights.fill.intensity=1.25; const story=W.makeStory(scene,{birds,yacht,isle},lights), N=story.stops.length;
@@ -55,12 +56,24 @@ async function start(){
   for(const q of Object.values(guests)) q.o=uni.list.find(o=>o.p.id===q.id); const fall=cloudFall(); uni.over.add(fall.m); let refit=false;
   let made=false, zoom=0, still2=0; const badges=[...$("links").children]; badges.forEach((a,i)=>{ for(const [n,k] of [["pointerenter",1],["pointerleave",0],["focus",1],["blur",0]]) a.addEventListener(n,()=>{ badges.hot=k?i>>1:-1; }); }); badges.hot=-1; const chat=makeChat({ onTalk:m=>guests.chat.g.chat(m), onOpen:name=>{ made=!!name; guests.chat.g.chat({open:name}); document.body.classList.toggle("filed",made); }, onType(){ guests.chat.g.chat({listen:true}); clearTimeout(hush); hush=setTimeout(()=>guests.chat.g.chat({listen:false}),1800); } }); let hush=0, asm=0, touring=0, tourT=0;
   const visitor={ st:{keys:new Set(),stick:[0,0],wantFov:40,ap:1}, dx:0, dy:0, zk:1, ik:1, look(x,y){ this.dx+=x; this.dy+=y; }, zoom(k){ this.zk*=k; }, iris(k){ this.ik*=k; }, stir:false };
-  let w=2,h=2,css=""; const pace=new Pace(tier?1.1e6:6.5e5);
-  const resize=()=>{ const cw=Math.max(2,canvas.clientWidth), ch=Math.max(2,canvas.clientHeight), dp=devicePixelRatio||1, r=pace.ratio(cw,ch,Math.min(dp,tier?1.6:1.25)); w=Math.round(cw*r); h=Math.round(ch*r); gl.setSize(w,h,false); lens.setSize(w,h); Uni.a=cw/ch; if(css!==(css=[cw,ch,dp].join())) for(const v of Object.values(guests)) v.g.size(cw,ch,dp); };
+  let w=2,h=2,css="", weak=!tier||(navigator.hardwareConcurrency||8)<=4; const paceW=new Pace(tier?1.1e6:6.5e5), paceS=new Pace(tier?1.5e6:1.3e6,tier?3.2e6:1.6e6); let pace=paceS;
+  const resize=()=>{ const cw=Math.max(2,canvas.clientWidth), ch=Math.max(2,canvas.clientHeight), dp=devicePixelRatio||1, r=pace.ratio(cw,ch,Math.min(dp,pace===paceS?2:tier?1.6:1.25)); w=Math.round(cw*r); h=Math.round(ch*r); gl.setSize(w,h,false); lens.setSize(w,h); Uni.a=cw/ch; if(css!==(css=[cw,ch,dp].join())) for(const v of Object.values(guests)) v.g.size(cw,ch,dp); };
   resize(); addEventListener("resize",()=>{ refit=true; });
 
   // heavy little stitches that nobody can see from space
   const fine=[]; for(const o of scene.children) if(o!==sky.star.parent.parent&&!story.stops.some(t=>t.group===o)&&!uni.list.some(p=>[p.name,p.soon,p.air].includes(o))) o.traverse(m=>{ if(m.isInstancedMesh||m.isLineSegments) fine.push(m); }); const detail=makeDetail(scene);
+  // POSTCARDS (core/postcards.js): in space the island, the cherry world, the title, the names and the star are small pictures that are redrawn piece by piece
+  const LIVE=1<<30, rack=new Rack(gl), ending=story.stops[N-1], always=new Set([sky.star.parent.parent,shine.m,...uni.list.flatMap(o=>[o.air,o.gas?.m,o.name,o.soon])]); let cardsOn=false, aboutLive=true;
+  const only=(o,bit)=>o.traverse(x=>{ if(x.isLight) x.layers.enableAll(); else x.layers.mask=bit; }); sky.star.traverse(x=>x.layers.mask=LIVE); for(const st of story.stops) if(st!==ending) only(st.group,LIVE); only(devices.g,LIVE); only(streaks.m,LIVE); cam2.layers.enableAll();
+  const island=scene.children.filter(o=>!always.has(o)&&o!==devices.g&&o!==streaks.m&&!story.stops.some(t=>t.group===o));
+  const cardA=rack.add(new Postcard({ scene, roots:island, slices:10, every:.08, scale:1.15, place(c){ c.at.copy(uni.list[0].centre); c.hw=c.hh=HOME.R*1.5; }, before(cam,px){ birds.update(BT); yacht.update(T); wind.update(T); detail.update(cam,px,true,cardA.bits); } }));
+  const bCam=new PerspectiveCamera(), cardB=rack.add(new Postcard({ scene:B.scene, roots:[B.scene], slices:6, every:.1, scale:1.15, place(c){ c.at.copy(uni.list[1].centre); c.hw=c.hh=uni.list[1].p.R*1.5; }, matrix(cam){ bCam.layers.mask=cam.layers.mask; return bCam; },
+    before(cam){ const m=1/uni.list[1].world.getMaxScaleOnAxis(); bCam.position.copy(cam.position).applyMatrix4(uni.inv); bCam.quaternion.copy(uni.rot).invert().multiply(cam.quaternion); Object.assign(bCam,{fov:cam.fov,aspect:cam.aspect,near:cam.near*m,far:cam.far*m}); bCam.updateProjectionMatrix(); bCam.updateMatrixWorld(true); B.update(T,0,1/20,uni.list[1].sun.clone().applyQuaternion(uni.rot.clone().invert())); } }));
+  const cardT=rack.add(new Postcard({ scene, roots:[ending.group], slices:3, every:.05, scale:1.1, place(c){ const g=ending.group, L=ending, vw=Uni.view(); if(!g.visible||!L.la) return false; if(L.still&&c.rel){ c.at.copy(c.rel).applyQuaternion(vw.q).add(vw.pos); return; } let x=0,y0=1e9,y1=-1e9; for(const o of L.letters){ x=Math.max(x,Math.abs(o.bx)+o.s*.75); y1=Math.max(y1,o.by+o.s*.75); y0=Math.min(y0,o.by-o.s*1.15); } for(const o of L.words){ x=Math.max(x,Math.abs(o.bx)+o.w*o.s*.55); y0=Math.min(y0,o.by-o.s*.6); } c.at.set(0,(y0+y1)/2,0).applyMatrix4(g.matrixWorld); c.hw=x*1.04; c.hh=(y1-y0)/2; c.rel=c.at.clone().sub(vw.pos).applyQuaternion(vw.q.clone().invert()); }, before(cam,px){ detail.update(cam,px,false,cardT.bits); } }));
+  const cardS=new Postcard({ scene, roots:[logo.object], slices:1, scale:1.1, place(c){ c.at.setFromMatrixPosition(logo.object.matrixWorld); c.hw=c.hh=logo.object.matrixWorld.getMaxScaleOnAxis()*1.8; } });
+  const names=uni.list.map(o=>rack.add(new Postcard({ scene, roots:[o.name], slices:1, every:0, scale:1.1, place(c){ if(!o.name.visible) return false; const s=o.name.scale.x; c.at.set(0,.5,0).multiplyScalar(s).applyQuaternion(o.name.quaternion).add(o.name.position); c.hw=(o.name.W/2+.35)*s; c.hh=.95*s; c.face=o.name.quaternion; } })));
+  for(const c of [cardS,...rack.cards]) scene.add(c.mesh);
+  camera.layers.enableAll(); camB.layers.enableAll();
 
   /* TRACKS. Space is home. Each open planet has a track that starts there: x counts screens of scroll (1 = two screen heights).
      about:    0..DIVE fly down to the island, then the slides, then back out to space
@@ -75,7 +88,7 @@ async function start(){
   /* world: null (space), about, open-source, research, chat.  mode: track, roam (free camera on the island), wander (by the tree), visit (in a visiting world)
      play: a track being played by a click.  fly: a direct move off the track (out, up, back, settle) */
   const now=()=>performance.now()/1e3, held=new Map(), v=I(), O=I(0,1,0), TREE=I(0,3,0), P={pos:I(),q:new Quaternion(),fov:45}, sunFrom=new Color(), sunHome=story.stops[N-1];
-  let world=null, x=0, xt=0, play=null, BT=0, odd=0, nth=0, mode="track", fly=null, T=0, s=END, ev=0, born=0, idle=0, here=-1, party=-1, pointer=null, lastMove=-9, lastKey=-9, touch=false, air=0, focus=150, iris=1, shown=[0,0], veil=0, was=-1, wasB=-1, shut=false, lastWheel=-9, glide=0;
+  let world=null, x=0, xt=0, play=null, BT=0, odd=0, nth=0, mode="track", fly=null, T=1, s=END, ev=0, born=0, idle=0, here=-1, party=-1, pointer=null, lastMove=-9, lastKey=-9, touch=false, air=0, focus=150, iris=1, shown=[0,0], veil=0, was=-1, wasB=-1, shut=false, lastWheel=-9, glide=0;
   const snap=c=>({pos:c.position.clone(),q:c.quaternion.clone(),fov:c.fov}); let home=story.rest(w/h); home={pos:home.pos,q:home.q,fov:home.fov};
   const apply=(c,p)=>{ c.position.copy(p.pos); c.quaternion.copy(p.q); c.fov=p.fov; c.aspect=w/h; c.updateProjectionMatrix(); c.updateMatrixWorld(true); };
   const toB=(p,U=uni)=>({pos:p.pos.clone().applyMatrix4(U.inv),q:U.rot.clone().invert().multiply(p.q),fov:p.fov}), camG=new PerspectiveCamera();
@@ -134,7 +147,7 @@ async function start(){
     if(world&&!play&&!fly&&mode==="track"&&(xt<=0&&x<.004||world==="about"&&xt>=LEN.about-1e-6&&x>LEN.about-.004)) arrive();
     const e=world?soft(Et(x/DIVE)):0, inB=world==="open-source", V=guests[world], kind=fly?.kind;
     if(!inB||air<1){ const p=story.rest(a); home=live(p,K,1.3); }
-    let look={focus,aperture:.04}, space=1, near=1, k=0, c=1/20, d=1e3;
+    let look={focus,aperture:.04}, space=1, near=1, k=0, c=1/20, d=1e3, titleLive=true;
 
     // ---- the cherry world decides first: once its sky is closed there is no need to draw anything else
     if(inB){ const p0=toB(home), pull=ease(Et((x-DIVE-STAY)/PULL)), A1=story.pose(openP,.5,a), A2=story.pose(model,.5,a), spot=pull<=0?A1:pull>=1?A2:mixP(A1,A2,pull), p1=live(spot,K,1.6); let p;
@@ -158,7 +171,7 @@ async function start(){
       const down=world==="about"&&x<DIVE, tour=world==="about"&&!down; let ghost=null, title=calm?1:Et((born-.4)/2.6), intro=1; const inG=!!V;
       if(world==="about"&&kind!=="out"){ s=down?0:slide(x); intro=down?Bt(.72,1,e):1; const out=Et((s-(N-1))/HOLD); ev=s>N-1?Dt(N-2+HOLD,0,Bt(.08,.8,out)):null; if(down){ ev=0; ghost={j:N-1,shown:1-Bt(0,.22,e),k:1}; } }
       else { s=END; ev=0; if(kind==="out"){ ev=Dt(fly.s0,0,Bt(0,.8,f)); if(fly.j<N-1) ghost={j:fly.j,shown:1-Bt(0,.25,f),k:Et((fly.s0-fly.j)/HOLD,0,1.25)}; title=Bt(.84,1,fly.t); } else if(kind==="up") title=Bt(.8,1,fly.t); else if(inB||inG) title=1-Bt(0,.22,e); }
-      const fast=tour&&!fly?story.near("race",s,.2,.75):0; BT+=dt*(1+1.9*fast); birds.update(BT); yacht.update(T); wind.update(T); sky.update(T);
+      const fast=tour&&!fly?story.near("race",s,.2,.75):0; BT+=dt*(1+1.9*fast); aboutLive=!cardsOn||world==='about'; if(aboutLive){ birds.update(BT); yacht.update(T); wind.update(T); } sky.update(T);
       const wIn=tour?Bt(partyAt-.24,partyAt-.12,s):0; if(wIn>.5&&s<partyAt+.7){ if(party<0){ party=1; W.PopAt.v=T+1.5; } } else party=-1;
       const keep=snap(camera), got=story.update(camera,s,T,dt,a,{intro,idle:tour?idle:0,pointer:touch||fly?null:pointer,calm,free:mode==="roam",ev,ghost,title});
       if(mode==="roam"){ if(free.busy()||held.size) lastKey=now(); const r=now()-Math.max(lastKey,pointer?lastMove:0)>3; free.setAuto(r,!!pointer); document.body.classList.toggle("auto",r); look=free.update(T,dt,a); look={...look,aperture:look.aperture*iris}; }
@@ -169,20 +182,21 @@ async function start(){
       else { look=got; if(kind==="back") apply(camera,mixP(fly.from,snap(camera),f)); }
       const far=camera.position.length(), gate=mode!=="roam"&&(down||s>N-1.4||kind==="out"), deep=!world||inB||inG; space=deep?1:gate?Bt(44,118,far):0; $n.uSpace.value=space; $n.uCurve.value=(deep?1:gate?Bt(28,86,far):0)/HOME.R; near=deep?1:gate?Bt(58,Uni.view().pos.length()*.985,far):0;
       uni.update(camera,T,dt,space,near,cloud||(inB||inG?k:0),world); { const o=uni.list[0]; lights.sun.position.copy(o.sun).lerp(day0,1-near).normalize().multiplyScalar(40).add(lights.sun.target.position); } hang(near);
-      for(const o of eyes) o.visible=$n.uCurve.value<.004; for(const o of fine) o.visible=space<.985; detail.update(camera,h,$n.uCurve.value>0);
+      for(const o of eyes) o.visible=$n.uCurve.value<.004; for(const o of fine) o.visible=space<.985; if(aboutLive) detail.update(camera,h,$n.uCurve.value>0,~cardT.bits); if(!cardsOn||!aboutLive&&title<1||aboutLive) detail.update(camera,h,false,cardT.bits); titleLive=!cardsOn||aboutLive||title<1||ending.letters.some(o=>Math.abs(o.push)>.02);
       const h1=I(1,0,0).applyQuaternion(birds.lead[0].root.quaternion); streaks.update(camera,h1,T,mode==="track"?fast:0);
       power.update(tour&&!fly&&s>powerAt-.06&&s<powerAt+.86&&(s-powerAt)/HOLD>.12,T,dt); W.setSweep(W.StarMat,["yarn","gold"],W.StarGlow.value*1.35-.1);
       if(W.SeaU.uSeaS.value>1&&space<.5){ if(pointer&&!touch&&now()-lastMove<.2){ v.set(pointer[0]*2-1,pointer[1]*2-1,.5).unproject(camera).sub(camera.position); if(v.y<-.01){ v.multiplyScalar(-camera.position.y/v.y).add(camera.position); water.put(v.x,v.z,.3,-.07); } } water.step(dt); }
       const dv=fly||!tour?0:story.near("devices",s,.2,.72); devices.g.visible=dv>.01; if(devices.g.visible) gadgets(dv,a);
       sky.follow(camera); sea.setCamera(camera);
     }
-    const showB=inB||needA&&space>.01; if(!inB&&showB){ apply(camB,toB(snap(camera))); d=camB.position.distanceTo(TREE); }
+    const showB=inB||!cardsOn&&needA&&space>.01; if(!showB){ shown=[0,0]; page.visible=false; } if(!inB&&showB){ apply(camB,toB(snap(camera))); d=camB.position.distanceTo(TREE); }
     focus=look.focus;
     if(showB){ B.update(T,k,c,v.copy(uni.list[1].sun).applyQuaternion(dq.copy(uni.rot).invert()).clone()); const pull=Et((x-DIVE-STAY)/PULL), on=inB&&mode==="track", want=[on?(kind==="up"?0:Bt(.8,1,e)*(1-Bt(.08,.4,pull))):0,on?(kind==="up"?0:Bt(.55,.95,pull)):0]; page.visible=false;
       [openP,model].forEach((t,i)=>{ shown[i]+=(want[i]-shown[i])*(1-Math.exp(-dt*(want[i]?2.6:5))); if(shown[i]<.002&&!want[i]) shown[i]=0; story.words(t,shown[i],.5,T,dt,a,camB,touch?null:pointer); if(shown[i]) page.visible=true; }); placeCard(shown[1],dt,a); }
-    air=k; if(needA||!V) lens.render(null,camera,{...look,look:inB?k:0,fade:Bt(0,1.2,born)*(1-veil),time:T,draw(){ // both worlds share one picture and one depth buffer
+    if(needA&&cardsOn) postcards(dt,space,titleLive); else for(const c of [cardS,...rack.cards]) c.mesh.visible=false;
+    air=k; if(needA||!V) lens.render(null,camera,{...look,flat:cardsOn&&!inB&&!aboutLive,look:inB?k:0,fade:Bt(0,1.2,born)*(1-veil),time:T,draw(){ // both worlds share one picture and one depth buffer
       gl.autoClear=false; gl.clear();
-      if(needA){ const cur=$n.uCurve.value; ShaderChunk.shadowmap_pars_fragment=shadeA; gl.shadowMap.needsUpdate=cur!==was||space<.98&&nth%2===0; was=cur; gl.render(scene,camera); }
+      if(needA){ const cur=$n.uCurve.value; ShaderChunk.shadowmap_pars_fragment=shadeA; if(aboutLive){ gl.shadowMap.needsUpdate=cur!==was||space<.98&&nth%2===0; was=cur; } gl.render(scene,camera); }
       if(showB){ ShaderChunk.shadowmap_pars_fragment=shadeB; if(k>0) gl.render(B.air,camB); if(k>.35) gl.clearDepth(); gl.shadowMap.needsUpdate=c!==wasB||d<100&&nth%3===0; wasB=c; gl.render(B.scene,camB); if(page.visible&&space<=0) gl.render(page,camB); ShaderChunk.shadowmap_pars_fragment=shadeA; }
       if(needA&&space>.003){ gl.render(uni.dusk,camera); } if(page.visible&&space>0&&showB) gl.render(page,camB);
       gl.autoClear=true; }});
@@ -196,10 +210,15 @@ async function start(){
     if(world==="about"&&story.state.i!==here){ here=story.state.i; marks.forEach((m,j)=>j===here?m.setAttribute("aria-current","true"):m.removeAttribute("aria-current")); }
     if(fly&&fly.t>=1){ const kd=fly.kind; fly=null; lastMove=now(); if(kd==="up"||kd==="out") arrive(); else dress(); }
   }
+  // the pictures that stand in for whole worlds in space, and which layers the page's camera still has to draw itself
+  const mayUse=c=>c===cardA?!aboutLive:c===cardB?world!=="open-source":c===cardT?!titleNow:true; let titleNow=true;
+  function postcards(dt,space,titleLive){ titleNow=titleLive; const inS=space>.01, on=c=>inS&&mayUse(c); camera.layers.mask=1|(aboutLive?cardA.bits|LIVE:0)|(titleLive?cardT.bits:0)|(aboutLive?cardS.bits:0);
+    if(!aboutLive&&(!cardS.done||weak?nth%2===0||!cardS.done:true)){ cardS.place(cardS); const ac=gl.autoClear; gl.autoClear=false; cardS.begin(camera,h); cardS.draw(gl); gl.autoClear=ac; } if(cardS.done) cardS.place(cardS); cardS.hang(camera,!aboutLive);
+    if(inS) rack.work(dt,camera,h,on); ending.still=rack.busy===cardT&&!aboutLive; for(const c of rack.cards){ if(c===cardT&&!on(c)){ c.mesh.visible=false; continue; } const ok=c.place(c)!==false; c.grow=1; const i=names.indexOf(c); if(i>=0&&ok) c.now={hw:c.hw,hh:c.hh}; c.hang(camera,ok&&on(c)&&c.done); } gl.setRenderTarget(null); }
   // Night Island is always awake while you can see it from space; the room wakes up behind the clouds
   const dq=new Quaternion(), e1=new Vector3(), e2=new Vector3(), hides=q=>{ e1.copy(q.o.centre).sub(camera.position); const D=e1.length(); e1.divideScalar(D); if(e2.set(0,0,-1).applyQuaternion(camera.quaternion).dot(e1)<.1) return 1; let h1=0; for(const o of uni.list){ if(o===q.o) continue; e2.copy(o.centre).sub(camera.position); const E=e2.length(); if(E>D) continue; if(E<=o.p.R*1.02) return 1; const gap=Math.acos(Et(e2.dot(e1)/E,-1,1))-Math.asin(Math.min(1,o.p.R/E)); h1=Math.max(h1,1-Bt(q.o.p.R*.7/D,q.o.p.R*1.7/D,gap)); } return h1; };
   function visitors(dt,a,V,k,look,kind,sky2){ for(const id in guests){ const q=guests[id], mine=V===q, room=id==="chat", lazy=room; if(!q.g.ready){ q.o.solid=1; q.ramp=0; continue; }
-      const see=mine?1:lazy?0:sky2*(1-hides(q)), call=mine?!room||q.d<9:see>.003; if(call&&!q.on) q.first=q.g.shown; q.on=call; const live=call&&q.g.shown>q.first+(still?0:1); q.ramp=live?Math.min(1,q.ramp+dt*(room?1.7:2.5)):0; q.vis=room?(live?1:0):live?see*q.ramp:0; q.o.solid=!room&&live&&q.ramp>=1?0:1;
+      const see=mine?1:lazy||weak?0:sky2*(1-hides(q)), call=mine?!room||q.d<9:see>.003; if(call&&!q.on) q.first=q.g.shown; q.on=call; const live=call&&q.g.shown>q.first+(still?0:1); q.ramp=live?Math.min(1,q.ramp+dt*(room?1.7:2.5)):0; q.vis=room?(live?1:0):live?see*q.ramp:0; q.o.solid=!room&&live&&q.ramp>=1?0:1;
       const st=q.g.canvas.style, op=(q.vis*Bt(0,1.2,born)*(1-veil)).toFixed(3); if(st.opacity!==op) st.opacity=op; st.visibility=q.vis>.003?"visible":"hidden"; if(!call){ q.g.kShown=0; continue; }
       let m; if(mine) m={k:room?1:k,open:room?k:undefined,curve:q.v.curve(q.d),pos:camG.position.toArray(),q:camG.quaternion.toArray(),fov:camG.fov,focus:look.focus,ap:Z(q)}; if(mine&&room){ m.box=box; m.view=[view[2],view[3],box[0]-view[0],box[1]-view[1]]; } else { const p=toB(snap(camera),q.o), D=p.pos.distanceTo(q.v.c); m={k:q.v.k(D),curve:q.v.curve(D),pos:p.pos.toArray(),q:p.q.toArray(),fov:p.fov,focus:D,ap:1}; }
       v.copy(q.o.sun).applyQuaternion(dq.copy(q.o.rot).invert()); m.sun=[v.x,v.y,v.z]; if(!mine){ v.copy(q.o.centre).project(camera); const D=q.o.centre.distanceTo(camera.position), s=q.o.p.R*2.45/D/Math.tan(camera.fov*Math.PI/360)/2; m.rect=[v.x*.5+.5-s/a,v.y*.5+.5-s,2*s/a,2*s]; } m.steady=!mine||k>=1&&(!room||asm>=1||asm<=0); if(room&&mine){ still2=zoom>=1?still2+1:0; if(still2>8&&!q.dirty) continue; q.dirty=false; } if(!mine&&!fly&&!play&&(q.skip=!q.skip)) continue; if(mine&&id==="contact"&&mode==="track") m.hot=badges.hot;
@@ -243,17 +262,20 @@ async function start(){
 
   // --- draw loop; the picture size follows the speed of the machine
   let last=0, warm=0;
-  const tick=t=>{ requestAnimationFrame(tick); const real=(t-last)/1e3, dt=Math.min(real,.08); last=t; T+=dt; if(refit){ refit=false; resize(); guests.chat.dirty=true; still2=0; } frame(dt); warm+=dt;
-    if(warm>1.5&&pace.frame(real,!fly&&!play&&!guests[world])) refit=true; };
+  const tick=t=>{ requestAnimationFrame(tick); const real=(t-last)/1e3, dt=Math.min(real,.08); last=t; T+=dt; if(refit){ refit=false; resize(); guests.chat.dirty=true; still2=0; } frame(dt); warm+=dt; const want=!world&&!fly&&mode==="track"?paceS:paceW; if(want!==pace){ pace=want; pace.calm=0; pace.ms=16; warm=.5; refit=true; }
+    if(warm>1.5&&pace.frame(real,!fly&&!play&&!guests[world])){ refit=true; if(pace.px<pace.start*.7) weak=true; } rack.quota=weak?1:pace.ms<17.6?3:2; };
   const jump=(id,X)=>{ world=id; x=xt=X; play=fly=null; mode="track"; air=0; dress(); };
-  if(window.__still){ warmed=true; window.__still({ gl, fly:()=>fly, step(dt,n=1){ for(let i=0;i<n;i++){ T+=dt; frame(dt); } return [world,+x.toFixed(2),+s.toFixed(2),fly?.t]; }, fall, GAS, detail, jump(id,X){ born=9; asm=id==="chat"?1:0; if(!asm) chat.assemble(0); for(const q of Object.values(guests)) q.ramp=1; T=Math.max(T,20); jump(id,X); }, DIVE, LEN, xOf, guests, chat, uni, T:()=>T, go, leave, roam, scroll, get asm(){ return asm; }, get info(){ return {mode,air}; } }); $("loader").remove(); return; }
-  // the star of the opening flies to where it hangs in the sky
-  const opened=()=>{ const L=$("loader"), i=L.firstElementChild; if(!world){ const [sx,sy,sz]=Uni.a<.95?STAR.tall:STAR.wide; Object.assign(i.style,{left:(sx*.5+.5)*100+"%",top:(.5-sy*.5)*100+"%",width:sz*180+"vh"}); } L.classList.add("gone"); setTimeout(()=>L.remove(),1300); };
+  if(window.__still){ warmed=true; window.__still({ gl, fly:()=>fly, step(dt,n=1){ for(let i=0;i<n;i++){ T+=dt; frame(dt); } return [world,+x.toFixed(2),+s.toFixed(2),fly?.t]; }, fall, GAS, detail, jump(id,X){ born=9; asm=id==="chat"?1:0; if(!asm) chat.assemble(0); for(const q of Object.values(guests)) q.ramp=1; T=Math.max(T,20); jump(id,X); }, DIVE, LEN, xOf, guests, chat, uni, T:()=>T, go, leave, roam, scroll, get asm(){ return asm; }, get info(){ return {mode,air}; } }); cardsOn=true; $("poster")?.remove(); return; }
+  // the picture of the home page that was up from the first moment fades into the live one
+  const opened=()=>{ const L=$("poster"); if(!L) return; L.classList.add("gone"); setTimeout(()=>L.remove(),900); };
+  // the graphics card prepares all its programs side by side while the page stays awake; without that every one of them stops the page
+  { const like=new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType}), list=[]; gl.setRenderTarget(like); list.push(gl.compileAsync(scene,camera),gl.compileAsync(uni.dusk,camera)); ShaderChunk.shadowmap_pars_fragment=shadeB; list.push(gl.compileAsync(B.scene,camB),gl.compileAsync(B.air,camB),gl.compileAsync(page,camB)); ShaderChunk.shadowmap_pars_fragment=shadeA; gl.setRenderTarget(null); await Promise.all(list); like.dispose(); await nap(); }
   // draw both worlds once behind the loader, so nothing has to be compiled in flight
-  const id=location.hash.slice(1), i=CHAPTERS.findIndex(c=>c.id===id); jump("open-source",LEN["open-source"]); shown=[1,1]; frame(.01); jump("open-source",DIVE*.55); shown=[1,1]; frame(.01); jump(null,0); frame(.01); shown=[0,0]; await nap();
-  await (guests[id]?guests[id].g.load():Promise.race([Promise.all([guests.research.g.load(),guests.contact.g.load()]),new Promise(r=>setTimeout(r,1200))])); // both turn and move from the first picture on, if the machine is quick enough
+  const id=first, i=CHAPTERS.findIndex(c=>c.id===id); jump("open-source",LEN["open-source"]); shown=[1,1]; frame(.01); await nap(); jump("open-source",DIVE*.55); shown=[1,1]; frame(.01); await nap(); jump(null,0); frame(.01); shown=[0,0]; await nap(); cardsOn=true; frame(.01); await nap(); cardS.place(cardS); rack.fill(camera,h,()=>true); await nap();
+  if(guests[id]) await guests[id].g.load();
   if(guests[id]&&can(id)) jump(id,DIVE); else if(id==="open-source"||id===MODEL.id) jump("open-source",id==="open-source"?DIVE:LEN["open-source"]); else if(i>=0&&i<N-1) jump("about",xOf(i)); else jump(null,0);
-  frame(.016); born=0; await nap(); opened();  warmed=true; requestAnimationFrame(t=>{ last=t; tick(t); });
-  if(id==="chat") chat.boot(); Promise.allSettled([guests.research.g.load(),guests.contact.g.load()]).then(()=>setTimeout(()=>guests.chat.g.load(),600));
+  born=9; frame(.016); await nap(); warmed=true; requestAnimationFrame(t=>{ last=t; tick(t); opened(); }); const tapped=location.hash.slice(1); if(tapped&&tapped!==id&&!world) go(tapped); // somebody picked a planet on the picture
+  if(id==="chat") chat.boot(); // the other worlds are built one at a time once the page has settled, never two at once
+  setTimeout(async()=>{ for(const q of [guests.research,guests.contact,guests.chat]){ await q.g.load(); await new Promise(r=>setTimeout(r,800)); } },weak?4000:1500);
 }
 start().catch(e=>{ console.error(e); document.body.classList.add("plain"); });
