@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WVY World</title>
+<meta name="description" content="WVY World builds small AI models for 3D art, animation and games.">
+<link rel="canonical" href="https://wvyworld.com/">
+<meta property="og:title" content="WVY World">
+<meta property="og:description" content="Small AI models for 3D art, animation and games.">
+<meta property="og:image" content="https://wvyworld.com/img/share.jpg">
+<meta property="og:url" content="https://wvyworld.com/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/star.png">
+<link rel="stylesheet" href="css/site.css">
+<link rel="modulepreload" href="vendor/three.module.min.js">
+<link rel="modulepreload" href="src/worlds/about-island.js">
+<link rel="modulepreload" href="src/worlds/open-source-tree.js">
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<main id="story"></main>
+<nav id="rail" aria-label="Chapters"></nav>
+<nav id="planets" aria-label="Pages"></nav>
+<a id="card" target="_blank" rel="noopener"></a>
+<section id="chat" aria-label="Chat with WVY" hidden inert>
+<canvas id="yarn" aria-hidden="true"></canvas>
+<div id="log"></div><div id="chips"></div>
+<button id="fresh" class="ghost" hidden>New chat</button>
+<textarea id="say" rows="1" maxlength="600" aria-label="Message WVY" enterkeyhint="send" autocomplete="off" spellcheck="false"></textarea>
+<button id="send" class="ghost" aria-label="Send"></button>
+<p id="heard" role="status"></p>
+</section>
+<canvas id="yarnbuttons" aria-hidden="true"></canvas>
+<nav id="links" aria-label="Contact" hidden></nav>
+<section id="made" aria-label="Your world" hidden><div id="madebox"></div><div id="madebar"><button id="keep">Download</button><button id="madeshut">Close</button></div></section>
+
+<div id="land"><button id="up">Back to space</button><button id="next">See WVY-23M</button><button id="wander">Explore freely</button></div>
+<button id="back">Done exploring</button>
+<div id="hint"><span class="d">Drag to look, WASD to fly, Q and E for down and up, scroll to zoom, Shift and scroll for aperture. Rest for 3 seconds and it films itself.</span><span class="m">Drag to look, stick to fly, pinch to zoom</span></div>
+<div id="lens" aria-hidden="true"></div>
+<div id="stick" aria-hidden="true"><div id="nub"></div></div>
+<div id="loader"><div id="loadmsg">Stitching the universe</div><div class="track"><div id="fill"></div></div></div>
+<script type="module" src="src/main.js"></script>
+<noscript><style>#loader{display:none}</style><h1>WVY World</h1><p>We build small models for 3D art, animation and games.</p></noscript>
+</body>
+</html>

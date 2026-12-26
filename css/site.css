@@ -1,0 +1,64 @@
+:root { color-scheme:dark; --plum:#1c0f33; --ink:#fff1ea; --hot:#ff4f6d; }
+* { box-sizing:border-box; margin:0; }
+html { background:var(--plum); scrollbar-width:none; } html::-webkit-scrollbar { display:none; }
+body { color:var(--ink); font:600 16px/1.35 ui-rounded,"SF Pro Rounded",Nunito,system-ui,sans-serif; overflow:hidden; overscroll-behavior:none; touch-action:none; -webkit-user-select:none; user-select:none; }
+canvas { position:fixed; inset:0; width:100%; height:100%; display:block; touch-action:none; }
+/* the words are yarn in the 3D scene; this copy is for search engines and screen readers */
+main { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+a, button { color:inherit; font:inherit; text-decoration:none; }
+button { display:inline-flex; align-items:center; min-height:46px; padding:0 22px; border-radius:999px; background:#1c0f33b8; color:var(--ink); border:0; outline:1.5px dashed #ffd9cf99; outline-offset:-5px; cursor:pointer; transition:opacity .5s, transform .5s, visibility .5s, background .2s; }
+button:hover { background:var(--hot); color:#26081a; }
+a:focus-visible, button:focus-visible { outline:3px solid #fff!important; outline-offset:3px!important; }
+#land { position:fixed; inset:auto 0 20px; z-index:4; padding:0 20px; display:flex; gap:10px; flex-wrap:wrap; justify-content:center; pointer-events:none; }
+#land button { pointer-events:auto; } #next { background:var(--ink); color:#2a1040; outline-color:#2a104088; }
+#land button { display:none; }
+body:not([data-world=space]):not(.roam) #land #up, body.first #wander, body.more #next { display:inline-flex; }
+#rail { position:fixed; right:6px; top:50%; transform:translateY(-50%); display:grid; z-index:3; opacity:0; visibility:hidden; transition:opacity .5s, visibility .5s; }
+body[data-world=about]:not(.roam) #rail { opacity:1; visibility:visible; }
+#rail a { position:relative; width:44px; height:34px; display:grid; place-items:center; }
+#rail a::before { content:""; width:4px; height:18px; border-radius:3px; background:var(--ink); opacity:.55; box-shadow:0 0 0 1px #1c0f3355; transform:rotate(12deg); transition:.35s; }
+#rail a:nth-child(even)::before { transform:rotate(-12deg); }
+#rail a[aria-current]::before { height:28px; width:7px; background:var(--hot); opacity:1; }
+#rail span { position:absolute; right:42px; white-space:nowrap; padding:5px 12px; border-radius:999px; background:#1c0f33c0; opacity:0; pointer-events:none; transition:opacity .2s; }
+#rail a:hover span, #rail a:focus-visible span { opacity:1; }
+/* invisible round buttons that sit on the planets */
+#planets { visibility:hidden; } body.space #planets { visibility:visible; }
+#planets a { position:fixed; left:0; top:0; border-radius:50%; z-index:2; cursor:pointer; font-size:0; -webkit-tap-highlight-color:transparent; }
+/* the same trick for the knitted model card */
+#card { position:fixed; left:0; top:0; border-radius:22px; z-index:3; visibility:hidden; -webkit-tap-highlight-color:transparent; } body.carded #card { visibility:visible; }
+#back, #hint, #lens, #stick { display:none; }
+#back { position:fixed; right:16px; bottom:16px; z-index:5; }
+body.roam canvas { cursor:grab; } body.roam canvas:active { cursor:grabbing; } body.roam.auto canvas { cursor:none; }
+body.roam #back { display:inline-flex; }
+#hint, #lens { position:fixed; left:50%; top:20px; transform:translateX(-50%); width:max-content; max-width:calc(100vw - 32px); padding:9px 18px; border-radius:20px; background:#1c0f33c0; text-align:center; opacity:0; transition:opacity .8s; pointer-events:none; z-index:4; }
+#lens { top:auto; bottom:22px; white-space:pre; font-variant-numeric:tabular-nums; }
+body.roam #hint, body.roam #lens { display:block; } #hint.on, #lens.on { opacity:1; }
+#stick { position:fixed; left:18px; bottom:18px; width:116px; height:116px; border-radius:50%; border:2px dashed #ffd9cf99; background:#1c0f3366; touch-action:none; z-index:4; }
+#nub { position:absolute; inset:33px; border-radius:50%; background:var(--hot); }
+.m { display:none; }
+@media (pointer:coarse) { body.roam #stick { display:block; } .m { display:inline; } .d { display:none; } #rail a::before { height:12px; } #rail a { height:26px; width:32px; } #rail { right:0; } }
+/* the visiting worlds draw on see-through canvases above space */
+canvas.guest { z-index:1; pointer-events:none; opacity:0; }
+/* the yarn buttons are drawn here; the real buttons sit invisibly on top of them */
+#yarnbuttons { z-index:6; pointer-events:none; visibility:hidden; }
+button.knit, #made button.knit { background:none!important; color:transparent!important; outline:0; min-height:62px; padding:0 34px; font-size:17.5px; font-weight:800; white-space:nowrap; } #made button.knit { min-height:56px; padding:0 28px; } #land { gap:8px 28px; }
+/* chat: the yarn is a picture; these real controls lie invisibly on top of it */
+#chat { position:fixed; left:0; top:0; bottom:0; width:clamp(340px,36vw,500px); z-index:3; } #chat[hidden], #made[hidden] { display:none; }
+#yarn { position:absolute; pointer-events:none; }
+.ghost { position:absolute; min-height:0; padding:0; background:none!important; outline:0; border-radius:22px; font-size:0; } #send { width:46px; height:46px; border-radius:50%; } #send:disabled { cursor:default; }
+#say { position:absolute; padding:15px 8px 15px 22px; border:0; outline:0; resize:none; overflow:hidden; background:none; color:transparent; caret-color:transparent; font-family:ui-rounded,"SF Pro Rounded",Nunito,"Avenir Next",system-ui,sans-serif; font-weight:800; border-radius:24px; -webkit-user-select:text; user-select:text; touch-action:auto; } #say::selection { background:#7a3fd055; color:transparent; }
+#say:focus-visible { outline:0!important; } /* the caret shows where you are */
+#heard { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+#made { position:fixed; inset:0; z-index:5; pointer-events:none; } #madebox { position:absolute; pointer-events:auto; overflow:hidden; } #madebox:not(:empty) { background:#120a24; } #madebox iframe { width:100%; height:100%; border:0; display:block; opacity:0; transition:opacity .5s; } #madebox iframe.on { opacity:1; }
+#madebar { position:absolute; left:0; right:0; bottom:12px; display:flex; justify-content:center; gap:24px; } #madebar button { pointer-events:auto; } body.made #land { display:none; }
+/* the badges of the Contact planet: a clear link over each one and a knitted name under it */
+#links { position:fixed; inset:0; z-index:4; pointer-events:none; } #links[hidden] { display:none; } #links a { position:absolute; left:0; top:0; pointer-events:auto; display:flex; align-items:center; text-decoration:none; } #links a.ghost { border-radius:50%; } #links a.knit { color:transparent; outline:0; min-height:56px; padding:0 26px; font-size:17.5px; font-weight:800; white-space:nowrap; }
+body[data-world=chat]:not(.roam) #land { left:clamp(340px,36vw,500px); }
+@media (max-width:759px), (max-aspect-ratio:100/105) { #chat { width:auto; right:0; top:44%; } #links a.knit { padding:0 19px; } body[data-world=chat]:not(.roam) #land { left:0; bottom:auto; top:14px; } }
+#loader { position:fixed; inset:0; background:var(--plum); display:grid; place-content:center; justify-items:center; gap:22px; z-index:9; transition:opacity .9s; padding:24px; text-align:center; } #loader.gone { opacity:0; pointer-events:none; }
+.track { width:200px; height:8px; border-radius:4px; background:#3a2060; overflow:hidden; } #fill { height:100%; transform:scaleX(0); transform-origin:left; transition:transform .3s; background:repeating-linear-gradient(115deg,#ff4f6d 0 6px,#ff8a7a 6px 11px); }
+/* no 3D available: the same words as an ordinary page */
+body.plain { overflow:auto; touch-action:auto; -webkit-user-select:auto; user-select:auto; } body.plain canvas, body.plain nav, body.plain button, body.plain #loader, body.plain #card { display:none; }
+body.plain main { position:static; width:auto; height:auto; clip-path:none; } body.plain section { min-height:50vh; display:grid; place-content:center; gap:14px; text-align:center; padding:24px; } body.plain h1, body.plain h2 { font-size:clamp(40px,9vw,96px); line-height:1.05; } body.plain main a { text-decoration:underline; }
+@media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none!important; transition:none!important; } }
+@media (max-height:480px) { body[data-world=contact]:not(.roam) #land { bottom:auto; top:12px; } #links a.knit { min-height:46px; } }
