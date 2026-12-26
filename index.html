@@ -18,14 +18,13 @@
 <meta name="theme-color" content="#1c0f33">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="stylesheet" href="css/site.css">
-<link rel="stylesheet" href="css/buttons.css">
 <link rel="stylesheet" href="css/chat.css">
 <link rel="modulepreload" href="vendor/three.module.min.js">
 <link rel="modulepreload" href="src/worlds/about-island.js">
 <link rel="modulepreload" href="src/worlds/open-source-tree.js">
 </head>
 <body>
-<div id="poster" aria-hidden="true"><picture><source media="(max-aspect-ratio:51/100)" srcset="img/home/46.webp"><source media="(max-aspect-ratio:62/100)" srcset="img/home/56.webp"><source media="(max-aspect-ratio:76/100)" srcset="img/home/68.webp"><source media="(max-aspect-ratio:101/100)" srcset="img/home/85.webp"><source media="(max-aspect-ratio:134/100)" srcset="img/home/120.webp"><source media="(max-aspect-ratio:163/100)" srcset="img/home/150.webp"><source media="(max-aspect-ratio:196/100)" srcset="img/home/178.webp"><img src="img/home/215.webp" alt="" fetchpriority="high"></picture><a href="#about" tabindex="-1" style="--x:25%;--y:75%;--r:14.3vh;--X:22%;--Y:70%;--R:23.1vh"></a><a href="#open-source" tabindex="-1" style="--x:55%;--y:57%;--r:12.1vh;--X:46.5%;--Y:54.5%;--R:17.05vh"></a><a href="#chat" tabindex="-1" style="--x:25%;--y:39%;--r:8.25vh;--X:70%;--Y:78%;--R:14.3vh"></a><a href="#research" tabindex="-1" style="--x:75%;--y:81%;--r:6.6vh;--X:81%;--Y:53%;--R:10.45vh"></a><a href="#contact" tabindex="-1" style="--x:76%;--y:38%;--r:6.6vh;--X:20%;--Y:40%;--R:9.35vh"></a></div>
+<div id="loader"><img src="img/logo.webp" alt="WVY World" width="260" height="260" fetchpriority="high"><i><b></b></i></div>
 <canvas id="gl" aria-hidden="true"></canvas>
 <main id="story"></main>
 <nav id="rail" aria-label="Chapters"></nav>
@@ -44,12 +43,12 @@
 </section>
 
 <nav id="links" aria-label="Contact" hidden></nav>
-<div id="land"><button id="up" class="knit" data-knit="back-to-space">Back to space</button><button id="next" class="knit" data-knit="see-wvy-23m">See WVY-23M</button><button id="wander" class="knit" data-knit="explore-freely">Explore freely</button></div>
-<button id="back" class="knit" data-knit="done-exploring">Done exploring</button>
+<div id="land"><button id="up" class="btn">Back to space</button><button id="next" class="btn">See WVY-23M</button><button id="wander" class="btn">Explore freely</button></div>
+<button id="back" class="btn">Done exploring</button>
 <div id="hint"><span class="d">Drag to look, WASD to fly, Q and E for down and up, scroll to zoom, Shift and scroll for aperture. Rest for 3 seconds and it films itself.</span><span class="m">Drag to look, stick to fly, pinch to zoom</span></div>
 <div id="lens" aria-hidden="true"></div>
 <div id="stick" aria-hidden="true"><div id="nub"></div></div>
 <script type="module" src="src/main.js"></script>
-<noscript><style>#poster{display:none}</style><h1>WVY World</h1><p>We build small models for 3D art, animation and games.</p></noscript>
+<noscript><style>#loader{display:none}</style><h1>WVY World</h1><p>We build small models for 3D art, animation and games.</p></noscript>
 </body>
 </html>

@@ -10,7 +10,7 @@ button { display:inline-flex; align-items:center; min-height:46px; padding:0 22p
 button:hover { background:var(--hot); color:#26081a; }
 a:focus-visible, button:focus-visible { outline:3px solid #fff!important; outline-offset:3px!important; }
 #land { position:fixed; inset:auto 0 20px; z-index:4; padding:0 20px; display:flex; gap:10px; flex-wrap:wrap; justify-content:center; pointer-events:none; }
-#land button { pointer-events:auto; } #next { background:var(--ink); color:#2a1040; outline-color:#2a104088; }
+#land button { pointer-events:auto; }
 #land button { display:none; }
 body:not([data-world=space]):not(.roam) #land #up, body.first #wander, body.more #next { display:inline-flex; }
 #rail { position:fixed; right:6px; top:50%; transform:translateY(-50%); display:grid; z-index:3; opacity:0; visibility:hidden; transition:opacity .5s, visibility .5s; }
@@ -23,6 +23,7 @@ body[data-world=about]:not(.roam) #rail { opacity:1; visibility:visible; }
 #rail a:hover span, #rail a:focus-visible span { opacity:1; }
 /* invisible round buttons that sit on the planets */
 #planets { visibility:hidden; } body.space #planets { visibility:visible; }
+#planets a::after { content:""; position:absolute; left:50%; top:var(--t); width:var(--w); height:var(--h); translate:-50% 0; }
 #planets a { position:fixed; left:0; top:0; border-radius:50%; z-index:2; cursor:pointer; font-size:0; -webkit-tap-highlight-color:transparent; }
 /* the same trick for the knitted model card */
 #card { position:fixed; left:0; top:0; border-radius:22px; z-index:3; visibility:hidden; -webkit-tap-highlight-color:transparent; } body.carded #card { visibility:visible; }
@@ -39,20 +40,22 @@ body.roam #hint, body.roam #lens { display:block; } #hint.on, #lens.on { opacity
 @media (pointer:coarse) { body.roam #stick { display:block; } .m { display:inline; } .d { display:none; } #rail a::before { height:12px; } #rail a { height:26px; width:32px; } #rail { right:0; } }
 /* the visiting worlds draw on see-through canvases above space */
 canvas.guest { z-index:1; pointer-events:none; opacity:0; }
-/* knitted buttons: pictures made by tools/knit-buttons.html, one per name (sizes are in buttons.css) */
-.knit { position:relative; padding:0; background:none!important; outline:0; color:transparent!important; font-size:17.5px; white-space:nowrap; perspective:600px; }
-.knit::before { content:""; position:absolute; inset:-22px; background:center/100% 100% no-repeat; pointer-events:none; animation:sway 6s ease-in-out infinite; transition:scale .25s cubic-bezier(.3,1.8,.5,1), filter .2s; } .knit:nth-child(even)::before { animation-delay:-2.4s; }
-.knit:hover::before, .knit:focus-visible::before { scale:1.07; filter:brightness(1.06); } .knit:active::before { scale:.95; }
-@keyframes sway { 0%,100% { transform:rotate3d(1,.5,0,7deg); } 50% { transform:rotate3d(1,-.7,0,-7deg) translateY(-2px); } }
-#land { gap:8px 24px; }
-/* the badges of the Contact planet: a clear link over each one and a knitted name under it */
+/* the buttons: black, white words, white outline */
+.btn { min-height:40px; padding:0 16px; border-radius:999px; background:#000; color:#fff; border:1.5px solid #fff; outline:0; font-size:14px; line-height:1; white-space:nowrap; }
+.btn:hover { background:#fff; color:#000; } .btn:active { transform:scale(.96); }
+#land { gap:10px; }
+@media (max-width:600px) { #land { flex-wrap:nowrap; gap:7px; padding:0 8px; bottom:max(16px,env(safe-area-inset-bottom)); } .btn { min-height:38px; padding:0 clamp(8px,3.2vw,14px); font-size:clamp(11.5px,3.4vw,13px); } }
+/* the badges of the Contact planet: a clear link over each one and its name under it */
 #links { position:fixed; inset:0; z-index:4; pointer-events:none; } #links[hidden] { display:none; } #links a { position:absolute; left:0; top:0; pointer-events:auto; display:flex; align-items:center; text-decoration:none; } #links a.ghost { border-radius:50%; font-size:0; } 
-/* the opening: a picture of the home page, up at once, that fades into the live one */
-#poster { position:fixed; inset:0; z-index:9; overflow:hidden; background:var(--plum); transition:opacity .7s; } #poster.gone { opacity:0; pointer-events:none; }
-#poster img { position:absolute; inset:0; width:100%; height:100%; object-fit:fill; } .deep #poster img { filter:blur(40px) brightness(.6); transform:scale(1.2); } .deep #poster a { display:none; }
-#poster a { position:absolute; left:var(--X); top:var(--Y); width:var(--R); height:var(--R); translate:-50% -50%; border-radius:50%; -webkit-tap-highlight-color:transparent; } @media (max-aspect-ratio:95/100) { #poster a { left:var(--x); top:var(--y); width:var(--r); height:var(--r); } }
+/* the opening: the star and a small loading bar, then the star flies to its place in the sky */
+#loader { position:fixed; inset:0; z-index:9; background:var(--plum); transition:background .5s; }
+#loader img { position:absolute; left:50%; top:50%; width:min(30vh,46vw); height:auto; translate:-50% -50%; animation:beat 2.6s ease-in-out infinite; } @keyframes beat { 50% { transform:rotate(5deg) scale(1.05); } }
+#loader i { position:absolute; left:50%; top:calc(50% + min(15vh,23vw) + 30px); width:132px; height:4px; margin-left:-66px; border-radius:4px; background:#ffffff2e; overflow:hidden; transition:opacity .2s; }
+#loader b { display:block; height:100%; border-radius:4px; background:#fff; transform:scaleX(0); transform-origin:0 50%; transition:transform .7s ease-out; animation:creep 6s cubic-bezier(.1,.6,.3,1) forwards; } @keyframes creep { to { transform:scaleX(.12); } }
+#loader.gone { background:transparent; pointer-events:none; } #loader.gone i { opacity:0; } #loader.gone img { animation:none; opacity:0; transition:opacity .3s; }
+#loader.fly img { transition:left .6s cubic-bezier(.6,0,.2,1), top .6s cubic-bezier(.6,0,.2,1), width .6s cubic-bezier(.6,0,.2,1), opacity .2s .68s; }
 /* no 3D available: the same words as an ordinary page */
-body.plain { overflow:auto; touch-action:auto; -webkit-user-select:auto; user-select:auto; } body.plain canvas, body.plain nav, body.plain button, body.plain #poster, body.plain #card { display:none; }
+body.plain { overflow:auto; touch-action:auto; -webkit-user-select:auto; user-select:auto; } body.plain canvas, body.plain nav, body.plain button, body.plain #loader, body.plain #card { display:none; }
 body.plain main { position:static; width:auto; height:auto; clip-path:none; } body.plain section { min-height:50vh; display:grid; place-content:center; gap:14px; text-align:center; padding:24px; } body.plain h1, body.plain h2 { font-size:clamp(40px,9vw,96px); line-height:1.05; } body.plain main a { text-decoration:underline; }
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none!important; transition:none!important; } }
-@media (max-height:480px) { body[data-world=contact]:not(.roam) #land { bottom:auto; top:12px; } #links a.knit { min-height:46px; } }
+@media (max-height:480px) { body[data-world=contact]:not(.roam) #land { bottom:auto; top:12px; } #links a.btn { min-height:38px; } }

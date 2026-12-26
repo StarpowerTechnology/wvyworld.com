@@ -905,7 +905,7 @@ function makeStory(scene,world,lights){
     if(pick) pick.lines.forEach((l,li)=>{ let x=-pick.lw[li]*maxSmall/2; for(const i of l){ const o=st.words[i]; o.bx=x+o.w*maxSmall/2; o.by=top-total-S*.32-maxSmall*(1+1.8*li); o.s=maxSmall; x+=(o.w+.75)*maxSmall; } });
     return st.L={x:Dt(st.t.x,0,tall)*W/2,y:Math.min(Dt(st.t.y,st.t.ty??.5,tall)*H/2,H*.425-top-S*.05),size:S}; // never past the top edge
   };
-  function words(st,shown,k,time,dt,a,camera,pointer){ if(st.still&&shown>=1) return;
+  function words(st,shown,k,time,dt,a,camera,pointer){
     st.group.visible=shown>.001; if(!st.group.visible) return;
     const L=sortedLayout(st,a), p=pose(st,Dt(.5,k,st.t.stick??.72),a), td=p.td??st.t.d; // the words travel most of the way with the camera, so they stay framed but slide against the scene
     right.set(1,0,0).applyQuaternion(p.q); up.set(0,1,0).applyQuaternion(p.q); dir.set(0,0,-1).applyQuaternion(p.q);
