@@ -1,6 +1,6 @@
 // Buttons and bubbles made the way the WVY mascot is made: a stuffed white crochet front worked in rounds,
 // a deep black back of stacked two-ply cord, and words laid on in thick black satin strands. All of it is real geometry.
-import * as THREE from '../../vendor/three-180.module.min.js';
+import * as THREE from '../vendor/three-180.module.min.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), TAU=Math.PI*2, clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 export const FACE='ui-rounded,"SF Pro Rounded",Nunito,"Avenir Next",system-ui,sans-serif';
 class Line extends THREE.Curve{ constructor(f){ super(); this.f=f; } getPoint(t,o=V()){ return o.copy(this.f(t)); } }
@@ -53,12 +53,4 @@ export function makeLoom(canvas,{lite=false}={}){
   return { gl, scene, piece, top, measure(l,size,weight=800){ ink.font=`${weight} ${size}px ${FACE}`; return ink.measureText(l).width; },
     size(w,h,d){ if(w===W&&h===H&&d===dpr) return false; W=w; H=h; dpr=d; gl.setPixelRatio(d); gl.setSize(w,h,false); cam.aspect=w/h; cam.position.set(w/2,-h/2,h/2/Math.tan(12*Math.PI/180)); cam.updateProjectionMatrix(); const s=Math.max(w,h)/2+60; key.target.position.set(w/2,-h/2,0); key.position.set(w/2-s*.62,-h/2+s*1.0,s*1.05); Object.assign(key.shadow.camera,{left:-s,right:s,top:s,bottom:-s,near:1,far:s*4}); key.shadow.camera.updateProjectionMatrix(); return true; },
     draw(){ gl.shadowMap.needsUpdate=stale||drawn%5===0; stale=false; drawn++; gl.render(scene,cam); } };
-}
-
-/** The page's own buttons: the real ones stay in the page, invisible, and lend their place to the yarn. */
-export function makeYarnButtons(ids,lite){ const canvas=document.getElementById('yarnbuttons'); let loom=null, T=0, clear=true, odd=0; const L=ids.map(id=>({el:document.getElementById(id),p:null,r:null}));
-  for(const o of L){ o.el.classList.add('knit'); for(const [n,k,v] of [['pointerenter','hot',1],['pointerleave','hot',0],['focus','hot',1],['blur','hot',0],['pointerdown','down',1],['pointerup','down',0],['pointercancel','down',0],['pointerout','down',0]]) o.el.addEventListener(n,()=>{ if(n==='focus'&&!o.el.matches(':focus-visible')) return; if(o.p) o.p[k]=v; }); }
-  return { frame(dt,pointer){ T+=dt; let any=false; for(const o of L){ const on=o.el.getClientRects().length>0&&getComputedStyle(o.el).visibility!=='hidden'; if(on) o.r=o.el.getBoundingClientRect(); if(!o.r||!on&&(!o.p||o.p.show<=0)) continue; any=true; loom??=makeLoom(canvas,{lite}); if(!o.p){ o.p=loom.piece({plump:1.12}); o.p.i=L.indexOf(o); } const p=o.p; if(!on) p.hot=p.down=0; p.show=clamp(p.show+(on?dt*1.7:-dt*4)); const w=o.r.width-10, h=o.r.height-10; if(on){ p.shape(w,h,h/2); const s=17.5, t=o.el.textContent; p.words([t],s,24,(w-loom.measure(t,s))/2,(h-s*1.22)/2-3.5,null); } }
-      canvas.style.visibility=any?'visible':'hidden'; if(!any){ if(!clear&&loom){ loom.draw(); clear=true; } return; } clear=false; loom.size(innerWidth,innerHeight,Math.min(devicePixelRatio||1,2));
-      for(const o of L) if(o.p){ const x=o.r.x+o.r.width/2+3, y=o.r.y+o.r.height/2-3, tx=pointer?clamp((pointer[0]*innerWidth-x)/260,-1,1):0, ty=pointer?clamp((y-(1-pointer[1])*innerHeight)/200,-1,1):0; o.p.pose(x,y,T,tx,ty,.6); } if(++odd%2||L.some(o=>o.p&&(o.p.hot||o.p.dn>.02||o.p.show>0&&o.p.show<1))) loom.draw(); } };
 }

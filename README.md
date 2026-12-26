@@ -5,14 +5,16 @@ One page, one seamless universe. No build step: upload this folder to any static
 | Path | What is in it |
 | --- | --- |
 | `index.html` | The page |
+| `viewer.html` | The walled-off page that runs the scenes WVY makes |
 | `src/content.js` | **Edit this one.** Words, links, planet positions and sizes, and where the star hangs |
 | `src/main.js` | Scrolling, clicking, flights, the draw loop |
-| `src/core/` | Space, star light and shadows, camera flights, free camera, world loading |
+| `src/core/` | `pace.js` and `detail.js` keep it fast. Space, star light and shadows, camera flights, free camera, world loading |
 | `src/worlds/` | One file per planet, plus the mascot and the contact badges |
-| `src/chat/` | Chat window and the WVY-23M runner |
-| `src/yarn/` | Knitted buttons and bubbles |
+| `src/chat/` | Chat window, the animated prompt bar, voice, and the WVY-23M runner |
+| `css/` | `site.css` the page, `chat.css` the chat window, `buttons.css` made by the button tool |
+| `tools/` | `knit-buttons.html` knits new button pictures. Not used by the site itself |
 | `models/wvy-23m/` | Model weights and tokenizer |
-| `img/` | Star logo and the planet pictures shown while a world loads |
+| `img/` | Star logo, knitted buttons, and the planet pictures shown while a world loads |
 | `vendor/` | three.js |
 
 To try it on your computer, run `python3 -m http.server` in this folder and open http://localhost:8000.

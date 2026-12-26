@@ -1,6 +1,6 @@
 // The planets: yarn and stone balls with knitted names, soft air around them, and the place where the cherry world hangs.
-import { Group, Mesh, SphereGeometry, PlaneGeometry, TextureLoader, Scene, ShaderMaterial, Vector3, Matrix4, Quaternion, CatmullRomCurve3, Color } from '../../vendor/three.module.min.js';
-import { I, ut, Et, Dt, Bt, ee, sweep, setSweep, sewWord } from '../worlds/about-island.js';
+import { Group, Mesh, SphereGeometry, PlaneGeometry, TextureLoader, Scene, ShaderMaterial, Vector3, Matrix4, Quaternion, Color } from '../../vendor/three.module.min.js';
+import { ut, Dt, Bt, sewWord } from '../worlds/about-island.js';
 import { PLANETS, HOME } from '../content.js';
 import { Uni } from './layout.js';
 import { gasBall } from '../worlds/chat-planet.js';
@@ -13,15 +13,6 @@ export function halo(R,color,size=1.32){
     vertexShader:"varying vec3 vW; void main(){ vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }",
     fragmentShader:"varying vec3 vW; uniform vec3 uC,uCol; uniform float uR,uO,uK; void main(){ vec3 d=normalize(vW-cameraPosition), c=uC-cameraPosition; float b=length(c-d*dot(c,d)); float g=1.-smoothstep(uR*.94,uO,b); gl_FragColor=vec4(uCol*g*g*g*uK,1.); }"}));
   m.frustumCulled=false; m.renderOrder=5; m.at=p=>{ m.position.copy(p); u.uC.value.copy(p); }; m.k=u.uK; return m;
-}
-function ball(p,i){ // one stitched ball, dressed in the shader material of its page
-  const mat=sweep(-1,1,1.9,.012), y=new ee("planet",{sky:true,mat,sheen:16773344,sheenAmt:.3,glow:.12}), a=ut(p.yarn[0]), g=new Group(), spin=new Group();
-  y.addSurface({fn:(u,v)=>{ const t=u*Math.PI*2, l=Math.PI*(v-.5); return I(Math.cos(t)*Math.cos(l),Math.sin(l),Math.sin(t)*Math.cos(l)); },inside:()=>I(),stitchW:.12,stitchH:.12,nu:110,nv:64,fuzz:0,color:()=>a});
-  y.finalize(); y.setProgress(1); setSweep(mat,[p.mat],0); spin.add(y.group); g.add(spin);
-  const z=new ee("belt",{sky:true,sheen:16773344,sheenAmt:.4,glow:.3}), b=ut(p.yarn[1]), loop=(r,w,c)=>z.addCord(new CatmullRomCurve3(Array.from({length:40},(_,j)=>I(Math.cos(j/40*6.2832)*r,.02*Math.sin(j*1.7),Math.sin(j/40*6.2832)*r)),true),w,c,{segments:220,radial:8});
-  if(p.ring){ loop(1.45,.05,b); loop(1.6,.035,a); loop(1.74,.05,b); } else { loop(1.012,.03,b); for(let j=0;j<3;j++){ const t=j*2.1+i; z.addBlob("pom",I(Math.cos(t)*(1.4+.12*j),.25*Math.sin(t*2),Math.sin(t)*(1.4+.12*j)),new Quaternion(),I(.13-.02*j,.13-.02*j,.13-.02*j),j%2?a:b,{fuzz:3}); } }
-  z.finalize(); z.setProgress(1); z.group.rotation.set(.35,0,.28); g.add(z.group); g.scale.setScalar(p.R);
-  return {g,spin,belt:z.group};
 }
 export const label=(text,col)=>{ const g=new Group(), parts=[]; let x=0; for(const w of text.toUpperCase().split(" ")){ const {y,w:ww}=sewWord(w,ut(col),ut("#1c0f33")); y.group.position.x=x; y.setProgress(1); g.add(y.group); parts.push(y); x+=ww+.75; } const W=x-.75; for(const y of parts) y.group.position.x-=W/2; const root=new Group(); root.add(g); root.W=W; return root; };
 
@@ -40,8 +31,8 @@ function snapshot(o){ const t=new TextureLoader().load(`img/${o.p.guest}.webp`);
 export function makeUniverse(scene){
   const dusk=new Scene(); let wheel=1, clock=0; const rt=new Vector3(), fw=new Vector3(), sp=new Quaternion(), Y=new Vector3(0,1,0);
   const list=PLANETS.map((p,i)=>{ const o={p,i,hov:0,want:0,kick:0,centre:new Vector3(),name:label(p.name,p.ready?"#fff3e2":"#d9c9e6"),soon:p.ready?null:label("Soon","#ffd84a")};
-    if(p.mat) Object.assign(o,ball(p,i)); o.air=p.home?halo(p.R,"#4fb6ff",1.3):halo(p.R,p.mat?{opal:"#ff9a5a"}[p.mat]:{room:"#ff4a6e",night:"#3f8cff",field:"#ffb45a"}[p.guest]||"#ff6ab0",p.mat||p.guest?1.24:1.3); o.world=new Matrix4(); o.inv=new Matrix4(); o.rot=new Quaternion(); if(p.guest==="night"||p.guest==="field") snapshot(o); if(p.guest==="room"){ o.gas=gasBall(p.R); o.gas.m.visible=false; scene.add(o.gas.m); }
-    o.sun=new Vector3(1,0,0); o.spin1=0; o.dusk=makeDusk({Mesh,SphereGeometry,ShaderMaterial,Vector3},p.R); if(!p.guest||p.guest==="room") dusk.add(o.dusk); for(const x of [o.g,o.air,o.name,o.soon]) if(x){ x.visible=false; scene.add(x); } return o; });
+    o.air=p.home?halo(p.R,"#4fb6ff",1.3):halo(p.R,{room:"#ff4a6e",night:"#3f8cff",field:"#ffb45a"}[p.guest]||"#ff6ab0",p.guest?1.24:1.3); o.world=new Matrix4(); o.inv=new Matrix4(); o.rot=new Quaternion(); if(p.guest==="night"||p.guest==="field") snapshot(o); if(p.guest==="room"){ o.gas=gasBall(p.R); o.gas.m.visible=false; scene.add(o.gas.m); }
+    o.sun=new Vector3(1,0,0); o.spin1=0; o.dusk=makeDusk({Mesh,SphereGeometry,ShaderMaterial,Vector3},p.R); if(!p.guest||p.guest==="room") dusk.add(o.dusk); for(const x of [o.air,o.name,o.soon]) if(x){ x.visible=false; scene.add(x); } return o; });
   // the worlds on planets: which way each faces from space, and the matrix that carries it there
   const up=new Vector3(), v=new Vector3(), a=new Matrix4(), b=new Matrix4(), r=new Vector3();
   const face=(m,dir,u)=>{ r.crossVectors(dir,u).normalize(); up.crossVectors(r,dir); return m.makeBasis(r,up,dir.clone().negate()); };

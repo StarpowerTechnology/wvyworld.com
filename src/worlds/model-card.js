@@ -1,5 +1,5 @@
 // A knitted card for a model page: stitched panel, corded edge, sewn words and a yarn button.
-import { Group, Quaternion, CatmullRomCurve3 } from '../../vendor/three.module.min.js';
+import { Group, CatmullRomCurve3 } from '../../vendor/three.module.min.js';
 import { I, ut, Et, Bt, ee, eg } from './about-island.js';
 import { label } from '../core/universe.js';
 export const SIZE=[4.3,2.5];

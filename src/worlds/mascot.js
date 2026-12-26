@@ -225,9 +225,7 @@ function buildFace(o = {}) {
 }
 
 // Every animation is pose(t) with t in 0..1. Arms: 0 top, 1 upper right, 2 right, 3 right leg, 4 left leg, 5 left, 6 upper left
-const PI = Math.PI, sin = Math.sin, cos = Math.cos;
-const cl = (x) => Math.min(1, Math.max(0, x)), ss = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); };
-const hump = (a, b, c, d, x) => ss(a, b, x) * (1 - ss(c, d, x));
+
 // down(+)/up(-) sign of the in-plane bend for each arm
 const DOWN = [1, -1, -1, 1, -1, 1, 1];
 
@@ -239,15 +237,6 @@ function rest() {
   return p;
 }
 const add = (p, i, b = 0, o = 0, s = 0) => { p.a[i][0] += b * DOWN[i]; p.a[i][1] += o; p.a[i][2] += s; };
-function mix(p, q, k) {
-  for (let i = 0; i < 7; i++) for (let j = 0; j < 3; j++) p.a[i][j] += (q.a[i][j] - p.a[i][j]) * k;
-  for (const n of KEYS) {
-    if (n === 'yaw' || n === 'roll' || n === 'pitch') { while (p[n] - q[n] > PI) p[n] -= TAU; while (q[n] - p[n] > PI) p[n] += TAU; }
-    p[n] += (q[n] - p[n]) * (n === 'happy' || n === 'dizzy' || n === 'sleep' ? Math.min(1, k * 2) : k);
-  }
-  return p;
-}
-const sit = (p, k) => { add(p, 3, 0.5 * k, 1.5 * k); add(p, 4, 0.5 * k, 1.5 * k); add(p, 2, 0.45 * k, 0.3 * k); add(p, 5, 0.75 * k, 0.3 * k); p.pitch -= 0.1 * k; };
 
 const ARM_NAMES = ['top', 'upper_right', 'right', 'leg_right', 'leg_left', 'left', 'upper_left'];
 const NB = 5, OFF = 1e-4, EYES = [['eye_L', -0.11, 0.18], ['eye_R', 0.19, 0.18]], STATES = ['open', 'shut', 'happy', 'dizzy'];

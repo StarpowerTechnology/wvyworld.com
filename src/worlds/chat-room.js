@@ -1,11 +1,11 @@
 // The WVY room as a world the site can fly to, with the WVY mascot at the computer.
 import * as THREE from '../../vendor/three-180.module.min.js';
 import { makeRover, ballsHit } from '../core/rover.js';
+import { Pace } from '../core/pace.js';
 import { mascotKit } from './mascot.js';
 const createMascot = mascotKit(THREE);
 export async function createRoom({ canvas, lite = false, progress = () => {}, mk = () => document.createElement('canvas') }) {
 const SKYK = { value: 1 }, SKYC = { value: new THREE.Vector3(0, 1.05, 0) }, SKYR = { value: 5.6 }, OPEN = { value: 1 }, ASP = { value: 1.6 };
-
 
 /* ------------------------------------------------------------------ helpers */
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
@@ -23,19 +23,7 @@ function noise(x, y, z) {                                  // value noise, -1..1
 }
 
 /* ------------------------------------------------ signed distance primitives */
-const smin = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * .25; };
-function ell(x, y, z, cx, cy, cz, rx, ry, rz) {
-  x -= cx; y -= cy; z -= cz;
-  const ax = x / rx, ay = y / ry, az = z / rz, k0 = Math.sqrt(ax * ax + ay * ay + az * az);
-  const bx = ax / rx, by = ay / ry, bz = az / rz, k1 = Math.sqrt(bx * bx + by * by + bz * bz);
-  return k1 < 1e-6 ? -Math.min(rx, ry, rz) : k0 * (k0 - 1) / k1;
-}
-function cone(x, y, z, ax, ay, az, bx, by, bz, r1, r2) {   // tapered capsule
-  const px = x - ax, py = y - ay, pz = z - az, dx = bx - ax, dy = by - ay, dz = bz - az;
-  const h = clamp((px * dx + py * dy + pz * dz) / (dx * dx + dy * dy + dz * dz), 0, 1);
-  const qx = px - dx * h, qy = py - dy * h, qz = pz - dz * h;
-  return Math.sqrt(qx * qx + qy * qy + qz * qz) - mix(r1, r2, h);
-}
+
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), LIFT = .022, ts = 0, tc = 1, fromBoot = () => [99, 99], LIGHTS = { key: { value: null }, rim: { value: null } }, WIND = V3(0, 0, 0), lscene = new THREE.Scene();
 const grad = (f, p, e) => {
   const g = [f(p[0] + e, p[1], p[2]) - f(p[0] - e, p[1], p[2]), f(p[0], p[1] + e, p[2]) - f(p[0], p[1] - e, p[2]), f(p[0], p[1], p[2] + e) - f(p[0], p[1], p[2] - e)];
@@ -84,7 +72,7 @@ const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.setClearColor(0, 1); let ratio = 1;
-const scene = new THREE.Scene(), char = null;   // he and everything on him
+const scene = new THREE.Scene();   // he and everything on him
 const camera = new THREE.PerspectiveCamera(30, 1, .05, 100);
 const resU = { value: new THREE.Vector2(1, 1) }, TIME = { value: 0 };
 await paint();
@@ -212,15 +200,15 @@ const screenMat = new THREE.ShaderMaterial({ uniforms: { t: { value: scrT }, on:
   put(deskG, rbox(.17, .37, .36, .022, 8), whiteMarble, .575, DT0 + .185, .80); for (let i = 0; i < 9; i++) put(deskG, rbox(.118, .0045, .004, .0018, 2), darkB, .575, DT0 + .055 + i * .011, .6205, { cast: false }); put(deskG, lathe([[0, 0], [.009, 0], [.0098, .003], [0, .0034]], 32), goldB, .575, DT0 + .318, .6205, { r: [-Math.PI / 2, 0, 0], cast: false });
 }
 const kbO = new THREE.Group(), kbG = new THREE.Group(); deskG.add(kbO); kbO.add(kbG);
-const KB = { x: .045, z: .415, w: .42, d: .142, y: DT0 + .017 }, KEYS = [];
+const KB = { x: .045, z: .372, w: .42, d: .142, y: DT0 + .017 }, KEYS = [];
 {
   kbO.position.set(KB.x, DT0, KB.z); kbO.scale.set(1.28, 1.1, 1.28); kbG.position.set(-KB.x, -DT0, -KB.z); put(kbG, rbox(KB.w, .017, KB.d, .007, 6), whiteMarble, KB.x, DT0 + .0085, KB.z);
   const rows = ['1234567890-=', 'qwertyuiop[]', "asdfghjkl;'", 'zxcvbnm,./'], u = .0262; rows.forEach((r, j) => [...r].forEach((c, i) => KEYS.push({ c, x: KB.x + .190 - (i + [0, .55, .85, 1.35][j]) * u - .020, z: KB.z + .051 - j * u, w: 1, d: 0 }))); // his right is -x
   KEYS.push({ c: ' ', x: KB.x + .012, z: KB.z - .054, w: 5.6, d: 0 }, { c: '\n', x: KB.x - .170, z: KB.z - .0015, w: 1.7, d: 0 }, { c: '\b', x: KB.x - .172, z: KB.z + .051, w: 1.3, d: 0 }); for (const x of [.132, .098, -.078, -.112]) KEYS.push({ c: '', x: KB.x + x, z: KB.z - .054, w: 1.1, d: 0 });
 }
-const keyI = new THREE.InstancedMesh(rbox(.0226, .0085, .0226, .0032, 3), whiteMarble.clone(), KEYS.length); keyI.material.onBeforeCompile = whiteMarble.onBeforeCompile; keyI.material.customProgramCacheKey = () => 'keycaps'; keyI.receiveShadow = true; kbG.add(keyI);
-const keyM = new THREE.Matrix4(); function drawKeys() { KEYS.forEach((k, i) => { keyM.makeScale((k.w * .0262 - .0036) / .0226, 1, 1).setPosition(k.x, KB.y + .0036 - k.d * .0032, k.z); keyI.setMatrixAt(i, keyM); }); keyI.instanceMatrix.needsUpdate = true; } drawKeys(); keyI.frustumCulled = false;
-const MOUSE = { x: -.345, z: .425 }, mouseG = new THREE.Group(); mouseG.position.set(MOUSE.x, DT0, MOUSE.z); mouseG.scale.setScalar(1.55); deskG.add(mouseG);
+const keyI = new THREE.InstancedMesh(rbox(.0226, .0085, .0226, .0032, 3), whiteMarble.clone(), KEYS.length); keyI.material.onBeforeCompile = s => { whiteMarble.onBeforeCompile(s); s.fragmentShader = s.fragmentShader.replace('diffuseColor.rgb=st;', 'diffuseColor.rgb=st*vColor;'); }; keyI.material.customProgramCacheKey = () => 'keycaps'; keyI.receiveShadow = true; kbG.add(keyI);
+const keyM = new THREE.Matrix4(); function drawKeys() { KEYS.forEach((k, i) => { keyM.makeScale((k.w * .0262 - .0036) / .0226, 1, 1).setPosition(k.x, KB.y + .0036 - k.d * .0058, k.z); keyI.setMatrixAt(i, keyM); }); keyI.instanceMatrix.needsUpdate = true; } drawKeys(); keyI.frustumCulled = false;
+const MOUSE = { x: -.345, z: .400 }, mouseG = new THREE.Group(); mouseG.position.set(MOUSE.x, DT0, MOUSE.z); mouseG.scale.setScalar(1.55); deskG.add(mouseG);
 { const g = new THREE.SphereGeometry(1, 48, 32), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) * .031, Math.max(0, p.getY(i)) * .033 * (1 - .22 * p.getZ(i)), p.getZ(i) * .055); g.computeVertexNormals(); put(mouseG, g, whiteMarble, 0, .001, 0); put(mouseG, new THREE.TorusGeometry(.0065, .0028, 12, 28), goldB, 0, .0268, .028, { r: [0, Math.PI / 2, 0], cast: false }); put(deskG, rbox(.26, .006, .25, .0029, 4), proc({ color: 0xffffff, roughness: .9, sheen: 1, sheenRoughness: .4, sheenColor: new THREE.Color(.8, .2, .5) }, 'diffuseColor.rgb=mix(vec3(.55,.02,.20),vec3(.85,.10,.34),.5+.5*fb(vO*22.));'), MOUSE.x, DT0 + .0028, MOUSE.z + .005, { cast: false }); }
 
 /* ashtray of carved green jade, and the blunt that lives in it */
@@ -295,7 +283,7 @@ const FR = { w: .68, d: .62, h: 1.72 }, doorG = new THREE.Group(), BOTTLES = [];
 }
 /* smoke: soft puffs that rise, curl and thin out */
 const SMN = 90, smoke = { i: 0, p: new Float32Array(SMN * 4), v: new Float32Array(SMN * 4), a: Array.from({ length: SMN }, () => ({ t: 9, L: 1, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, s: .01, g: .02, o: 0 })) };
-function puff(p, v, s, g, L, o) { const q = smoke.a[smoke.i = (smoke.i + 1) % SMN]; Object.assign(q, { t: 0, L, x: p.x, y: p.y, z: p.z, vx: v.x, vy: v.y, vz: v.z, s, g, o }); }
+
 {
   const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); smoke.ap = new THREE.InstancedBufferAttribute(smoke.p, 4).setUsage(THREE.DynamicDrawUsage); smoke.av = new THREE.InstancedBufferAttribute(smoke.v, 4).setUsage(THREE.DynamicDrawUsage); g.setAttribute('aP', smoke.ap); g.setAttribute('aV', smoke.av); g.instanceCount = SMN;
   const o = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uT: TIME }, vertexShader: 'attribute vec4 aP,aV; varying vec2 u; varying vec2 k; void main(){ u=position.xy; k=aV.xy; vec4 c=viewMatrix*vec4(aP.xyz,1.); c.xy+=position.xy*aP.w; gl_Position=projectionMatrix*c; }', fragmentShader: `uniform float uT; varying vec2 u,k; float h(vec2 p){ return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5); } float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
@@ -307,15 +295,14 @@ function smokeStep(dt) { for (let i = 0; i < SMN; i++) { const q = smoke.a[i]; q
 const shadowTwins = casters.map(m => { const c = new THREE.Mesh(m.geometry, new THREE.MeshBasicMaterial({ side: 2 })); c.matrixAutoUpdate = false; c.matrixWorldAutoUpdate = false; lscene.add(c); return [c, m]; });
 function twins() { for (const [c, m] of shadowTwins) c.matrixWorld.copy(m.matrixWorld); }
 
-const dl = (x, y, z) => V3(x, y, z).applyMatrix4(deskG.matrixWorld);
 const bluntHome = () => { const a = 4.54, m = V3(TRAY.x + Math.cos(a) * .094, DT0 + .0285, TRAY.z + Math.sin(a) * .094), e = V3(TRAY.x + Math.cos(a) * .006, DT0 + .0215, TRAY.z + Math.sin(a) * .006), z = e.sub(m).normalize(), x = V3(0, 1, 0).cross(z).normalize(); return new THREE.Matrix4().makeBasis(x, V3().crossVectors(z, x), z).setPosition(m); };
-bluntG.matrixAutoUpdate = false; bluntG.matrix.copy(bluntHome()); const HOLD = .034;
+bluntG.matrixAutoUpdate = false; bluntG.matrix.copy(bluntHome()); 
 /* ------------------------------------------------- the lounge: couch, television, yarn speaker */
 await paint('Stuffing the couch');
-const COUCH = { x: -2.30, z: .06, yaw: Math.PI / 2, out: .42 }, TVP = { x: 2.72, z: .15, w: 2.20, h: 1.24, y: 1.13 }, SPK = { x: .80, z: 2.42, w: 1.30, h: .70, d: .42, y: .055 }, castN = casters.length;
+const TVP = { x: 2.72, z: .15, w: 2.20, h: 1.24, y: 1.13 }, SPK = { x: .80, z: 2.42, w: 1.30, h: .70, d: .42, y: .055 }, castN = casters.length;
 /* solid things, as boxes in the world: the camera looks round them, focus lands on them, a click finds them */
 const OBST = [{ n: 'couch', lo: [-2.95, 0, -.70], hi: [-2.62, .84, 2.72] }, { n: 'couch', lo: [-2.95, 0, 2.40], hi: [-.47, .84, 2.72] }, { n: 'couch', lo: [-2.95, 0, -.70], hi: [-2.03, .47, 2.72] }, { n: 'couch', lo: [-2.95, 0, 1.80], hi: [-.47, .47, 2.72] }, { n: 'tv', lo: [2.50, 0, -1.15], hi: [2.93, .45, 1.45] }, { n: 'tv', lo: [2.66, .45, -.97], hi: [2.78, 1.76, 1.27] }, { n: 'speaker', lo: [.14, 0, 2.18], hi: [1.46, .90, 2.64] }, { n: 'fridge', lo: [1.60, 0, -2.70], hi: [2.30, 1.80, -2.06] }, { n: 'desk', lo: [-.74, .66, -2.50], hi: [.08, .76, -.94] }];
-const rayBox = (o, d, b) => { let a = 0, e = 1e9; for (let k = 0; k < 3; k++) { const i = k ? k > 1 ? 'z' : 'y' : 'x', v = 1 / (d[i] || 1e-9), p = (b.lo[k] - o[i]) * v, q = (b.hi[k] - o[i]) * v; a = Math.max(a, Math.min(p, q)); e = Math.min(e, Math.max(p, q)); } return e > a && a > 0 ? a : 1e9; };
+
 const LOUNGE = new THREE.Group(); scene.add(LOUNGE);
 {
   const rb = (x, y, z, hx, hy, hz, r) => { const a = Math.abs(x) - hx + r, b = Math.abs(y) - hy + r, c = Math.abs(z) - hz + r; return Math.hypot(Math.max(a, 0), Math.max(b, 0), Math.max(c, 0)) + Math.min(Math.max(a, b, c), 0) - r; };
@@ -339,7 +326,7 @@ const LOUNGE = new THREE.Group(); scene.add(LOUNGE);
 
 /* television: a flat pane in heat-tinted titanium on a console of fluted black and gold marble */
 await paint('Hanging the television');
-const tvG = place(new THREE.Group(), { ...TVP, y: 0, yaw: -Math.PI / 2 }), TVL = { value: new THREE.Color(0, 0, 0) }, TVN = ['off', 'ocean', 'fire', 'space', 'city', 'jellyfish', 'music', 'art'], TV = { ch: 0, on: 0, flick: 0 }; scene.add(tvG);
+const tvG = place(new THREE.Group(), { ...TVP, y: 0, yaw: -Math.PI / 2 }), TVL = { value: new THREE.Color(0, 0, 0) }, TV = { ch: 0, on: 0, flick: 0 }; scene.add(tvG);
 const tvLamp = new THREE.PointLight(0xffffff, 0, 5, 1.6); tvLamp.position.set(0, 1.1, .75); tvG.add(tvLamp);
 const tvMat = new THREE.ShaderMaterial({ uniforms: { uT: TIME, ch: { value: 0 }, on: { value: 0 }, fl: { value: 0 }, mk: { value: new THREE.Vector4() }, art: { value: null } }, vertexShader: 'varying vec2 u; varying vec3 n,v; void main(){ u=uv; vec4 p=modelViewMatrix*vec4(position,1.); v=-p.xyz; n=normalMatrix*normal; gl_Position=projectionMatrix*p; }', fragmentShader: `precision highp float; uniform float uT,on,fl; uniform int ch; uniform vec4 mk; uniform sampler2D art; varying vec2 u; varying vec3 n,v;
   float h(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); } float ns(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); } float fb(vec2 p){ float a=.5,s=0.; for(int i=0;i<5;i++){ s+=a*ns(p); p=mat2(1.6,1.2,-1.2,1.6)*p+3.1; a*=.5; } return s; }
@@ -403,8 +390,7 @@ const spkG = place(new THREE.Group(), { x: SPK.x, z: SPK.z, yaw: Math.PI }), spk
     for (const [x, cc] of [[.18, PAL.orange], [-.18, PAL.teal]]) for (let i = 0; i < 6; i++) { const t = i / 5 * 1.45, c = []; for (let k = 0; k < 14; k++) { const a = k / 14 * 6.2832; c.push(V3(x + Math.cos(a) * (.034 * Math.cos(t) + .003), Y0 + H + .012 + .030 * Math.sin(t), .115 + Math.sin(a) * (.034 * Math.cos(t) + .003))); } cord(c, .0070, i % 2 ? PAL.cream : cc, { closed: true, pitch: 6 }); }
   });
 }
-const KNOB = () => spkG.localToWorld(V3(.18, SPK.y + SPK.h + .050, .115));
-function speakerStep() { for (const w of woof) w.cone.position.z = (w.big ? .020 * MUS.k + .004 * MUS.b : .006 * MUS.h) * (MUS.on ? 1 : 0); const q = MUS.on ? MUS.k : 0; spkB.scale.set(1 + .006 * q, 1 - .010 * q, 1 + .006 * q); }
+
 for (const m of casters.slice(castN)) { const c = new THREE.Mesh(m.geometry, new THREE.MeshBasicMaterial({ side: 2 })); c.matrixAutoUpdate = false; c.matrixWorldAutoUpdate = false; lscene.add(c); shadowTwins.push([c, m]); }
 const couchBoxes = [{ h: [.31, .105, .56], c: [-2.33, .368, .06] }, { h: [.17, .29, .56], c: [-2.775, .55, .06] }].map(b => ({ ...b, m: new THREE.Matrix4().makeTranslation(...b.c) }));
 
@@ -434,7 +420,7 @@ const GR = lite ? 60000 : 120000, FEETU = { foot: { value: [1, -1].map(s => new 
 const grass = (() => {
   const SG = 4, v = [], ix = []; for (let s = 0; s < SG; s++) v.push(-1, s / SG, 0, 1, s / SG, 0); v.push(0, 1, 0); for (let s = 0; s < SG - 1; s++) { const q = s * 2; ix.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); } ix.push(SG * 2 - 2, SG * 2 - 1, SG * 2);
   const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setIndex(ix); g.instanceCount = GR;
-  const ft = FEET[0];
+  
   const m = new THREE.ShaderMaterial({ side: 2, uniforms: { ...LIGHTS, res: resU, uT: TIME, wind: { value: WIND }, tL: { value: wrt.depthTexture }, lm: { value: wmat }, keepN: { value: .62 }, tvC: TVL, ...FEETU }, vertexShader: `
     precision highp float; precision highp int; precision highp sampler2D; uniform vec2 res; uniform vec3 key,rim,wind; uniform float uT,keepN; uniform sampler2D tL; uniform mat4 lm; uniform vec4 foot[2]; uniform float lift[2]; varying vec3 vC,vN,vP; varying float vT;
     uvec3 pcg(uvec3 v){ v=v*1664525u+1013904223u; v.x+=v.y*v.z; v.y+=v.z*v.x; v.z+=v.x*v.y; v^=v>>16u; v.x+=v.y*v.z; v.y+=v.z*v.x; v.z+=v.x*v.y; return v; }
@@ -536,21 +522,27 @@ function draw() {
   renderer.setRenderTarget(null); renderer.render(passOut.s, fsCam); 
 }
 
-
 /* ===== the WVY mascot at the computer: two arms on real targets, keys that go down, a cursor that goes where the mouse goes ===== */
 await paint('Seating the star');
-const MS = .325, star = createMascot({ lite }), SITY = .705 + .52 * MS, FACE = { yaw: 0, pitch: .06, roll: 0, ex: 0, ey: 0, happy: 0, shout: 0 }; { put(deskG, rbox(.38, .23, .36, .06, 8), proc({ color: 0xffffff, roughness: .9, sheen: 1, sheenRoughness: .35, sheenColor: new THREE.Color(.9, .25, .6) }, 'float w=fb(vO*14.); diffuseColor.rgb=mix(vec3(.30,.01,.12),vec3(.62,.03,.26),.5+.5*w);'), 0, .575, .01); }
-chairG.position.set(SEAT.x, 0, SEAT.z); chairG.rotation.y = SEAT.yaw; star.object.scale.setScalar(MS); star.object.position.set(0, SITY, .10); deskG.add(star.object); const bodyN = star.object.getObjectByName('body'), rootN = star.object.getObjectByName('root'); star.object.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.frustumCulled = false; } });
+// soft yarn against hard things: whatever would sink into the desk is pushed up and lies flat on it
+const deskInv = { value: new THREE.Matrix4() }, deskMat = { value: new THREE.Matrix4() }, pressed = s => { Object.assign(s.uniforms, { deskInv, deskMat }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform mat4 deskInv,deskMat;').replace('#include <project_vertex>', `vec4 dq=deskInv*modelMatrix*vec4(transformed,1.); float inD=smoothstep(.250,.285,dq.z)*step(abs(dq.x),.79)*step(.655,dq.y); dq.y=mix(dq.y,max(dq.y,${(DT0 + .002).toFixed(3)}+.12*max(0.,dq.y-.655)),inD); vec4 mvPosition=viewMatrix*deskMat*dq; gl_Position=projectionMatrix*mvPosition;`); };
+const MS = .30, star = createMascot({ lite }), SITY = .825 + .52 * MS, FACE = { yaw: 0, pitch: .06, roll: 0, ex: 0, ey: 0, happy: 0, shout: 0 }; for (const [w, h, y, c] of [[.44, .15, .535, 'vec3(.30,.01,.12),vec3(.62,.03,.26)'], [.38, .14, .675, 'vec3(.10,.02,.30),vec3(.30,.08,.70)']]) put(deskG, rbox(w, h, w - .02, .06, 8), proc({ color: 0xffffff, roughness: .9, sheen: 1, sheenRoughness: .35, sheenColor: new THREE.Color(.9, .3, .8) }, 'float w=fb(vO*14.); diffuseColor.rgb=mix(' + c + ',.5+.5*w);'), 0, y, .02);
+chairG.position.set(SEAT.x, 0, SEAT.z); chairG.rotation.y = SEAT.yaw; star.object.scale.setScalar(MS); star.object.position.set(0, SITY, .125); deskG.add(star.object); deskMat.value.copy(deskG.matrixWorld); deskInv.value.copy(deskG.matrixWorld).invert(); const bodyN = star.object.getObjectByName('body'), rootN = star.object.getObjectByName('root'); star.object.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.frustumCulled = false; if (o.isSkinnedMesh) o.material.onBeforeCompile = pressed; } });
 { const c = new THREE.Mesh(new THREE.SphereGeometry(.36, 16, 12), new THREE.MeshBasicMaterial({ side: 2 })); c.position.copy(new THREE.Vector3(0, .85, 0).applyMatrix4(deskG.matrixWorld)); c.updateMatrixWorld(); lscene.add(c); }
 const soft = new THREE.PointLight(0xfff0f6, .9, 3.2, 1.6); soft.position.set(-.55, 1.75, .75); deskG.add(soft);
-const arms = [2, 5].map(i => ({ i, P: [i === 2 ? .4 : -.4, 1.5, .9], at: V3(), to: V3(), tap: 0 })), KBS = 1.28, keyAt = k => V3(KB.x + (k.x - KB.x) * KBS, KB.y + .052, KB.z + (k.z - KB.z) * KBS), keyOf = c => KEYS.find(k => k.c === c.toLowerCase()) || KEYS[12 + (c.charCodeAt(0) * 7) % 21], im = new THREE.Matrix4(), T0 = V3(), d3 = V3();
-arms[0].to.copy(keyAt(keyOf('d'))); arms[1].to.copy(keyAt(keyOf('l'))); for (const a of arms) a.at.copy(a.to);
-function reach(a, T) { // bend one point of the star until its tip is where the hand should be
-  const P = a.P, e = .01; for (let q = 0; q < 5; q++) { const p0 = star.rigPoint(a.i, .86, P), r = d3.copy(T).sub(p0); if (r.lengthSq() < 1e-5) break; const J = [0, 1, 2].map(k => { const Q = P.slice(); Q[k] += e; return star.rigPoint(a.i, .86, Q).sub(p0).divideScalar(e); }), A = [0, 1, 2].map(i => [0, 1, 2].map(j => J[i].dot(J[j]) + (i === j ? .02 : 0))), b = J.map(j => j.dot(r));
-    const det = (m) => m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]), D = det(A); for (let k = 0; k < 3; k++) { const M = A.map((row, i) => row.map((v, j) => j === k ? b[i] : v)); P[k] += clamp(det(M) / D, -.4, .4); } P[0] = clamp(P[0], -2.2, 2.2); P[1] = clamp(P[1], -.6, 3); P[2] = clamp(P[2], .55, 1.5); } }
+const keyAt = k => V3(KB.x + (k.x - KB.x) * 1.28, KB.y, KB.z + (k.z - KB.z) * 1.28), keyOf = c => KEYS.find(k => k.c === c.toLowerCase()) || KEYS[12 + (c.charCodeAt(0) * 7) % 21], T0 = V3(), d3 = V3(), im = new THREE.Matrix4(), toDesk = new THREE.Matrix4();
+const thick = f => MS * (.34 * (1 - f) + .10), solid = (x, z, own) => { // how high the desk and the things on it reach at one spot
+  if (z < .19 || z > 1.09 || Math.abs(x) > .80) return -9; let h = DT0; if (Math.abs(x - KB.x) < .285 && Math.abs(z - KB.z) < .105) h = KB.y + .012; if (!own && Math.hypot(x - mouseG.position.x, z - mouseG.position.z) < .10) h = DT0 + .055; if (Math.hypot(x - TRAY.x, z - TRAY.z) < .11) h = DT0 + .06; if (z > .80 && Math.abs(x) < .36) h = SCR.y + .25; return h; };
+const limb = (i, x, y, z, own) => ({ i, P: [i > 3 ? -.4 : .4, 1.4, .85], at: V3(x, y, z), to: V3(x, y, z), up: 0, own }), arms = [limb(2, .16, .84, .42), limb(5, -.34, .84, .42, true)], legs = [limb(3, .14, .50, .21), limb(4, -.14, .50, .24)];
+/* bend one point of the star until its tip is where the hand should be, while the rest of it stays above the desk (or below it, for the legs) */
+const spotOn = (a, f, P) => star.rigPoint(a.i, f, P).applyMatrix4(toDesk), JR = [];
+function reach(a, T, leg) { const P = a.P, e = .012, FS = [.35, .5, .65, .8, 1]; for (let q = 0; q < 5; q++) { JR.length = 0; const p0 = spotOn(a, .97, P), shift = [0, 1, 2].map(k => { const Q = P.slice(); Q[k] += e; return Q; }), tip = shift.map(Q => spotOn(a, .97, Q)); for (const c of ['x', 'y', 'z']) JR.push([T[c] - p0[c], ...tip.map(t => (t[c] - p0[c]) / e)]); JR.push([(.85 - P[2]) * .04, 0, 0, .04]);
+    for (const f of FS) { const s0 = spotOn(a, f, P), w = thick(f), lim = leg ? s0.z > .16 ? .655 - w : 9 : solid(s0.x, s0.z, a.own) + w, over = leg ? Math.min(0, lim - s0.y) : Math.max(0, lim - s0.y); if (over) JR.push([over * 5, ...shift.map(Q => (spotOn(a, f, Q).y - s0.y) / e * 5)]); }
+    const A = [[.004, 0, 0], [0, .004, 0], [0, 0, .004]], b = [0, 0, 0]; for (const [res, ...J] of JR) for (let i = 0; i < 3; i++) { b[i] += J[i] * res; for (let k = 0; k < 3; k++) A[i][k] += J[i] * J[k]; }
+    const det = m => m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]), D = det(A); if (Math.abs(D) < 1e-12) break; for (let k = 0; k < 3; k++) P[k] += clamp(det(A.map((row, i) => row.map((v, c) => c === k ? b[i] : v))) / D, -.35, .35); P[0] = clamp(P[0], -2.2, 2.2); P[1] = clamp(P[1], -.6, 3); P[2] = clamp(P[2], .55, 1.75); } }
 
 /* what is on his screen */
-const OS = { cx: .7, cy: .85, tx: .7, ty: .85, file: null, open: 0, dirty: true, t: 0, press: 0 }, g2 = scrC.getContext('2d'), wall = mk(); let turns = [], typed = '', busy = false, talk = '', hit = 0, typedN = 0, side = 0, mood = 0, idleT = 4, plan = [], hot = 0;
+const OS = { cx: .7, cy: .85, tx: .7, ty: .85, file: null, open: 0, dirty: true, t: 0, press: 0 }, g2 = scrC.getContext('2d'), wall = mk(); let turns = [], typed = '', busy = false, talk = '', typedN = 0, mood = 0, idleT = 4, plan = [], hot = 0, act = null, listen = 0, nod = 0;
 { wall.width = 1280; wall.height = 800; const c = wall.getContext('2d'), g = c.createLinearGradient(0, 0, 0, 800); g.addColorStop(0, '#2a0f6e'); g.addColorStop(.45, '#8a1590'); g.addColorStop(1, '#e0263a'); c.fillStyle = g; c.fillRect(0, 0, 1280, 800); c.lineCap = 'round'; for (let i = 0; i < 360; i++) { const y = rnd() * 800, x = rnd() * 1280, t = clamp(y / 800 + (rnd() - .5) * .2, 0, 1), q = [mix(48, 235, t), mix(18, 42, t), mix(128, 62, t)].map(v => v * mix(.75, 1.3, rnd()) | 0); c.strokeStyle = `rgba(${q},.55)`; c.lineWidth = mix(6, 34, rnd()); c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 90, y - 60 * Math.sin(x * .01), x + 200, y + 30 * Math.cos(x * .008)); c.stroke(); } }
 const FONT = s => `800 ${s}px ui-rounded,"SF Pro Rounded",Nunito,system-ui,sans-serif`, wrapT = (c, s, w) => { const o = []; for (const p of String(s).split('\n')) { let l = ''; for (const q of p.split(' ')) { const t = l ? l + ' ' + q : q; if (c.measureText(t).width > w && l) { o.push(l); l = q; } else l = t; } o.push(l); } return o; }, CUT = s => String(s || '').replace(/```[\s\S]*$/, '').trim();
 const SENDXY = [1160 / 1280, 722 / 800], FILEXY = { x: .3, y: .6 };
@@ -562,37 +554,45 @@ function drawScreen() { const c = g2, box = (x, y, w, h, r, f, s, lw = 5) => { c
   if (OS.open > 0) { const e = 1 - (1 - OS.open) ** 3, w = mix(120, 1280, e), h = mix(60, 800, e), x = mix(FILEXY.x * 1280 - 60, 0, e), yy = mix(FILEXY.y * 800 - 30, 0, e); box(x, yy, w, h, mix(20, 0, e), '#120a24'); if (e > .8) { c.font = FONT(38); c.fillStyle = '#fff'; c.textAlign = 'center'; c.fillText(OS.file || '', 640, 410); c.textAlign = 'left'; } }
   if (OS.open < 1) { const x = OS.cx * 1280, q = OS.cy * 800; c.beginPath(); c.moveTo(x, q); c.lineTo(x, q + 40); c.lineTo(x + 10, q + 31); c.lineTo(x + 18, q + 47); c.lineTo(x + 26, q + 43); c.lineTo(x + 18, q + 28); c.lineTo(x + 31, q + 27); c.closePath(); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = '#000'; c.lineWidth = 3; c.stroke(); } scrT.needsUpdate = true; }
 
-function chatMsg(m) { if ('open' in m) { if (m.open) plan.push(['mouse'], ['click'], ['open', m.open]); else { OS.file = null; OS.open = 0; plan = []; OS.dirty = true; } return; } if (m.turns) { turns = m.turns.slice(-6); OS.dirty = true; } const was = busy; busy = !!m.busy; if (busy && !was) { plan = [['mouse', .55, .9], ['click']]; typedN = 0; talk = ''; hot = .5; } const t = m.text || ''; if (busy) { if (t.length < talk.length) typedN = 0; talk = t; } else if (was) { plan.push(['mouse', ...SENDXY], ['click'], ['sent']); } }
-const mouseAt = () => V3(MOUSE.x - (OS.cx - .5) * .12, DT0 + .100, MOUSE.z - (OS.cy - .5) * .085 - .035);
-function deskStep(dt, t) {
-  const typing = busy || typedN < talk.length; let onMouse = plan.length > 0; const L = arms[0], M = arms[1];
-  if (plan.length) { const q = plan[0]; if (q[0] === 'mouse') { const [x, y] = q.length > 1 ? [q[1], q[2]] : [FILEXY.x, FILEXY.y], k = 1 - Math.exp(-dt * 7), there = M.at.distanceTo(mouseAt()) < .05; if (there) { OS.cx += (x - OS.cx) * k; OS.cy += (y - OS.cy) * k; OS.dirty = true; } q.t = (q.t || 0) + dt; if (there && Math.hypot(OS.cx - x, OS.cy - y) < .012 || q.t > 2.2) { OS.cx = x; OS.cy = y; plan.shift(); } }
-    else if (q[0] === 'click') { q.t = (q.t || 0) + dt; OS.press = q.t < .12 ? 1 : 0; M.tap = q.t < .12 ? 1 : 0; OS.dirty = true; if (q.t > .26) plan.shift(); } else if (q[0] === 'sent') { typed = talk = ''; typedN = 0; OS.dirty = true; FACE.happy = 1.6; plan.shift(); } else if (q[0] === 'open') { OS.file = q[1]; OS.open = Math.max(.001, OS.open); plan.shift(); } }
+function chatMsg(m) { if ('listen' in m) { listen = m.listen; if (m.listen) nod = 1; return; } if ('open' in m) { if (m.open) plan.push(['mouse'], ['click'], ['open', m.open]); else { OS.file = null; OS.open = 0; plan = []; OS.dirty = true; } return; }
+  if (m.turns) { turns = m.turns.slice(-6); OS.dirty = true; } const was = busy; busy = !!m.busy; if (busy && !was) { typedN = 0; talk = ''; act = null; plan = []; } const t = m.text || ''; if (busy) { if (t.length < talk.length) typedN = 0; talk = t; } else if (was) { act = null; plan.push(['mouse', ...SENDXY], ['click'], ['sent']); } }
+const mousePos = () => V3(MOUSE.x - (OS.cx - .5) * .15, DT0 + .0035, MOUSE.z - (OS.cy - .5) * .11), glide = (x, y, dt, v = 6) => { const q = 1 - Math.exp(-dt * v); OS.cx += (x - OS.cx) * q; OS.cy += (y - OS.cy) * q; OS.dirty = true; return Math.hypot(OS.cx - x, OS.cy - y); };
+const REACH = [KEYS.filter(k => k.c.trim() && keyAt(k).x > .13), KEYS.filter(k => k.c.trim() && keyAt(k).x < -.05)], STROKE = .30, pinkKey = new THREE.Color(1, .16, .36), plainKey = new THREE.Color(1, 1, 1), keyC = new THREE.Color(); KEYS.forEach((k, i) => keyI.setColorAt(i, plainKey));
+function deskStep(dt, t) { const [L, M] = arms; let mouse = true, press = 0;
+  if (plan.length) { const q = plan[0]; q.t = (q.t || 0) + dt; if (q[0] === 'mouse') { const [x, y] = q.length > 1 ? [q[1], q[2]] : [FILEXY.x, FILEXY.y]; if (M.at.distanceTo(M.to) < .05 && glide(x, y, dt, 7) < .012 || q.t > 2.2) { OS.cx = x; OS.cy = y; plan.shift(); } }
+    else if (q[0] === 'click') { press = q.t < .13 ? 1 : 0; OS.dirty = true; if (q.t > .28) plan.shift(); } else if (q[0] === 'sent') { typed = talk = ''; typedN = 0; OS.dirty = true; FACE.happy = 1.6; plan.shift(); } else { OS.file = q[1]; OS.open = Math.max(.001, OS.open); plan.shift(); } }
+  else if (busy) { // a little mouse work, then a burst on the keys with both hands, and round again
+    if (!act) act = { mouse: true, t: 0, T: 1.3 + rnd() * 1.1, x: .25 + rnd() * .5, y: .25 + rnd() * .5, hop: 0, click: .75 };
+    act.t += dt; if (act.mouse) { act.hop -= dt; if (act.hop < 0) { act.hop = .38 + rnd() * .45; act.x = .12 + rnd() * .74; act.y = .14 + rnd() * .66; } if (M.at.distanceTo(M.to) < .06) glide(act.x, act.y, dt, 5); press = act.t > act.T * act.click && act.t < act.T * act.click + .13 ? 1 : 0; if (press) OS.dirty = true; if (act.t > act.T) act = { t: 0, n: 0, N: 16 + Math.floor(rnd() * 16), next: 0, hands: [null, null] }; }
+    else { mouse = false; act.next -= dt; if (act.next <= 0 && act.n < act.N) { const h = act.n++ % 2, txt = talk || 'let me think about that', c = txt[Math.min(txt.length - 1, typedN)] || ' ', half = REACH[h], want = keyOf(c), k = half.includes(want) ? want : half[Math.floor(rnd() * half.length)]; act.hands[h] = { k, t: 0 }; (h ? M : L).to.copy(keyAt(k)); act.next = STROKE / 2 * mix(.9, 1.35, rnd()); if (typedN < talk.length) typedN = Math.min(talk.length, typedN + 1 + Math.floor((talk.length - typedN) / 14)); typed = talk.slice(0, typedN); OS.dirty = true; }
+      act.hands.forEach((s, h) => { if (!s) return; s.t += dt; const u = s.t / STROKE, a = h ? M : L; a.up = u < .55 ? .034 * Math.sin(Math.min(1, u / .55) * Math.PI) + .016 * (1 - u / .55) : 0; if (u > .5 && u < .8) s.k.d += (1 - s.k.d) * (1 - Math.exp(-dt * 60)); if (u > 1) a.up = .016; }); if (act.n >= act.N && act.hands.every(s => !s || s.t > STROKE)) act = null; } }
+  const mp = mousePos(); mouseG.position.copy(mp); mouseG.children[1].position.y = .0268 - .003 * press; OS.press += (press - OS.press) * .5;
+  if (mouse) { M.to.set(mp.x + .012, DT0 + .058 - .006 * press, mp.z - .025); M.up = 0; if (!act || act.mouse) { L.to.copy(keyAt(keyOf('w'))); L.up = .012 + .004 * Math.sin(t * 1.3); } }
   if (OS.file && OS.open < 1) { OS.open = Math.min(1, OS.open + dt * 2.6); OS.dirty = true; }
-  hit -= dt; if (typing && !plan.length && hit <= 0) { const s = talk || 'wvy is thinking', c = s[Math.min(s.length - 1, typedN)] || ' ', k = keyOf(c); const right = k.x < KB.x, a = right ? M : L; if (c === ' ') { side ^= 1; } const h = c === ' ' ? (side ? M : L) : a; h.to.copy(keyAt(k)); if (c === ' ') h.to.x = KB.x + (h === L ? .07 : -.07); h.tap = 1; k.d = 1; if (typedN < talk.length) typedN = Math.max(typedN + 1, talk.length - 30); typed = talk.slice(0, Math.max(typedN, talk.length - 24)); OS.dirty = true; hit = .085 * mix(.75, 1.5, rnd()); }
-  if (onMouse) M.to.copy(mouseAt()); else if (!typing) { M.to.copy(mouseAt()); L.to.copy(keyAt(keyOf('d'))); L.to.y += .004 * Math.sin(t * 1.3); }
-  OS.press *= .8; mouseG.position.set(MOUSE.x - (OS.cx - .5) * .12, DT0 + .0035, MOUSE.z - (OS.cy - .5) * .085); let kd = false; for (const q of KEYS) if (q.d > .01) { q.d *= Math.exp(-dt * 14); kd = true; } if (kd) drawKeys();
+  let moved = false; KEYS.forEach((q, i) => { if (q.d < .004) return; const held = act?.hands?.some(s => s && s.k === q && s.t > STROKE * .5 && s.t < STROKE * .8); if (!held) q.d *= Math.exp(-dt * 16); if (q.d < .01) q.d = 0; keyI.setColorAt(i, keyC.copy(plainKey).lerp(pinkKey, q.d)); moved = true; }); if (moved) { drawKeys(); keyI.instanceColor.needsUpdate = true; }
+  const typing = busy && act && !act.mouse;
   // the body: it bobs with the typing, leans in, and looks round at you when nothing is going on
-  hot += ((typing ? 1 : 0) - hot) * (1 - Math.exp(-dt * 4)); idleT -= dt; if (typing || plan.length) { idleT = 1.4; mood = 0; } else if (idleT < 0) { mood = mood ? 0 : 1; idleT = mood ? 3 + rnd() * 3 : 3 + rnd() * 5; } FACE.happy = Math.max(0, FACE.happy - dt);
-  const k = 1 - Math.exp(-dt * 4.2), hc = d3.copy(camera.position).applyMatrix4(im.copy(deskG.matrixWorld).invert()), yaw = mood ? clamp(Math.atan2(hc.x, hc.z), -.5, .5) : -.03; FACE.yaw += (yaw - FACE.yaw) * k; FACE.pitch += ((mood ? -.02 : .10 + .05 * hot) - FACE.pitch) * k; FACE.roll += ((mood ? .09 * Math.sign(yaw) : .05 * Math.sin(t * 1.1) + .03 * hot * Math.sin(t * 11)) - FACE.roll) * k; FACE.ex += ((mood ? 0 : plan.length ? -.05 : .04 * Math.sin(t * .9)) - FACE.ex) * k; FACE.ey += ((mood ? .02 : -.06) - FACE.ey) * k;
-  const p = star.rest(); star.add(p, 3, .42, 1.45 + .06 * Math.sin(t * 2)); star.add(p, 4, .42, 1.45 - .06 * Math.sin(t * 2)); star.add(p, 0, .10 * Math.sin(t * 1.7) + .10 * hot * Math.sin(t * 9), .12 * hot * Math.sin(t * 13)); star.add(p, 1, .06 * Math.sin(t * 1.4)); star.add(p, 6, -.06 * Math.sin(t * 1.4)); p.sq = 1 + .012 * Math.sin(t * 2.2) + .012 * hot * Math.sin(t * 17); p.yaw = FACE.yaw; p.pitch = FACE.pitch; p.roll = FACE.roll; p.ex = FACE.ex; p.ey = FACE.ey; p.happy = FACE.happy > 0 ? 1 : 0; const b = t % 4.7; p.eye = b < .16 ? 1 - .92 * Math.sin(b / .16 * Math.PI) : 1;
-  bodyN.position.set(0, 0, 0); bodyN.quaternion.setFromEuler(new THREE.Euler(p.pitch, p.yaw, p.roll, 'YXZ')); star.object.updateMatrixWorld(true); im.copy(bodyN.matrixWorld).invert();
-  for (const a of arms) { a.tap = Math.max(0, a.tap - dt * 9); a.at.lerp(a.to, 1 - Math.exp(-dt * 20)); T0.copy(a.at); T0.x += a === L ? -.135 : .03; T0.y += (a === M && onMouse || a === M && !typing ? 0 : .030) * (1 - a.tap) - (a === M && onMouse ? .008 * a.tap : 0); T0.applyMatrix4(deskG.matrixWorld).applyMatrix4(im); reach(a, T0); p.a[a.i] = a.P.slice(); }
+  hot += ((typing ? 1 : 0) - hot) * (1 - Math.exp(-dt * 4)); nod *= Math.exp(-dt * 7); idleT -= dt; if (busy || plan.length) { idleT = 1.4; mood = 0; } else if (listen) { mood = 1; idleT = 2.5; } else if (idleT < 0) { mood = mood ? 0 : 1; idleT = mood ? 3 + rnd() * 3 : 3 + rnd() * 5; } FACE.happy = Math.max(0, FACE.happy - dt);
+  const k = 1 - Math.exp(-dt * 4.2), hc = d3.copy(camera.position).applyMatrix4(im.copy(deskG.matrixWorld).invert()), yaw = mood ? clamp(Math.atan2(hc.x, hc.z), -.5, .5) : -.03; FACE.yaw += (yaw - FACE.yaw) * k; FACE.pitch += ((mood ? -.02 : .08 + .03 * hot) + .10 * nod - FACE.pitch) * k; FACE.roll += ((mood ? .09 * Math.sign(yaw) : .05 * Math.sin(t * 1.1) + .03 * hot * Math.sin(t * 11)) - FACE.roll) * k; FACE.ex += ((mood ? 0 : plan.length ? -.05 : .04 * Math.sin(t * .9)) - FACE.ex) * k; FACE.ey += ((mood ? .02 : -.06) - FACE.ey) * k;
+  const p = star.rest(); star.add(p, 0, .10 * Math.sin(t * 1.7) + .10 * hot * Math.sin(t * 9), .12 * hot * Math.sin(t * 13)); star.add(p, 1, .06 * Math.sin(t * 1.4)); star.add(p, 6, -.06 * Math.sin(t * 1.4)); p.sq = 1 + .012 * Math.sin(t * 2.2) + .012 * hot * Math.sin(t * 17); p.yaw = FACE.yaw; p.pitch = FACE.pitch; p.roll = FACE.roll; p.ex = FACE.ex; p.ey = FACE.ey; p.happy = FACE.happy > 0 ? 1 : 0; const b = t % 4.7; p.eye = b < .16 ? 1 - .92 * Math.sin(b / .16 * Math.PI) : 1;
+  bodyN.position.set(0, 0, 0); bodyN.quaternion.setFromEuler(new THREE.Euler(p.pitch, p.yaw, p.roll, 'YXZ')); star.object.updateMatrixWorld(true); toDesk.copy(deskG.matrixWorld).invert().multiply(bodyN.matrixWorld);
+  for (const a of arms) { const far = a.at.distanceTo(a.to); a.at.lerp(a.to, 1 - Math.exp(-dt * (typing ? 26 : 12))); T0.copy(a.at); const own = a === M && mouse; T0.x += own ? .02 : 0; T0.y = Math.max(T0.y + (own ? 0 : a.up) + Math.min(.05, far * .35), solid(T0.x, T0.z, a.own) + (own ? 0 : .010)) + thick(1) * .8; reach(a, T0); p.a[a.i] = a.P.slice(); }
+  legs.forEach((a, n) => { T0.copy(a.to); T0.z += .014 * Math.sin(t * 1.6 + n * 2.4); reach(a, T0, true); p.a[a.i] = a.P.slice(); });
   star.pose(p); bodyN.position.set(0, 0, 0); rootN.position.y = 0;
   OS.t += dt; if (OS.dirty && OS.t > .09) { OS.t = 0; OS.dirty = false; drawScreen(); } screenMat.uniforms.on.value = 1;
 }
 setTV(4); TV.on = 1; let clock = 0; for (let i = 0; i < 40; i++) deskStep(1 / 30, i / 30); drawKeys(); drawScreen(); scene.updateMatrixWorld(true); twins(); renderer.setRenderTarget(wrt); renderer.clear(); renderer.render(lscene, wcam); // the furniture never moves, so its shadow on the grass is drawn once
 const A3 = v => [v.x, v.y, v.z], onD = (x, y, z) => A3(V3(x, y, z).applyMatrix4(deskG.matrixWorld)), NEAR = [{ r: .25, h: .9, p: () => onD(0, .9, .1) }, { r: .4, h: 1.5, p: () => onD(0, .85, 0) }, { r: .25, h: .9, p: () => onD(.02, SCR.y, SCR.z) }, { r: .3, h: 1.5, p: () => [1.95, 1.05, -2.1] }, { r: .5, h: 1.8, p: () => [2.7, .8, .15] }, { r: .35, h: 1.1, p: () => [.8, .45, 2.35] }, { r: .5, h: 1.9, p: () => [-2.4, .5, .9] }];
-const FOCB = [...OBST, { lo: [-3.05, -.4, -3.05], hi: [3.05, .04, 3.05] }], rover = makeRover({ reach: 1.7, far: 7.5, top: 6, floor: (x, z) => Math.max(Math.abs(x), Math.abs(z)) < HALF + .1 ? .12 : -1.4, things: () => NEAR, sight: (o, d) => { let z = 14; const O = V3(...o), D = V3(...d); for (const b of FOCB) z = Math.min(z, rayHit(O, D, b)); return ballsHit(o, d, NEAR, z); } });
+const FOCB = [...OBST, { lo: [-3.05, -.4, -3.05], hi: [3.05, .04, 3.05] }], SOLID = [...OBST, { lo: [-.75, 0, -2.52], hi: [.09, .78, -.92] }, { lo: [-.28, .78, -2.08], hi: [-.02, 1.34, -1.38] }, { lo: [-1.45, 0, -2.1], hi: [-.75, 1.5, -1.3] }], rover = makeRover({ block: p => { for (const b of SOLID) { const g = .13; let k = -1, best = 9, dir = 0, n = 0; for (let i = 0; i < 3; i++) { const lo = p[i] - b.lo[i] + g, hi = b.hi[i] + g - p[i]; if (lo > 0 && hi > 0) n++; const m = Math.min(lo, hi); if (m < best) { best = m; k = i; dir = lo < hi ? -1 : 1; } } if (n === 3) p[k] += dir * best; } }, reach: 1.7, far: 7.5, top: 6, floor: (x, z) => Math.max(Math.abs(x), Math.abs(z)) < HALF + .1 ? .12 : -1.4, things: () => NEAR, sight: (o, d) => { let z = 14; const O = V3(...o), D = V3(...d); for (const b of FOCB) z = Math.min(z, rayHit(O, D, b)); return ballsHit(o, d, NEAR, z); } });
 function rayHit(o, d, b) { let a = 0, e = 1e9; for (const [k, i] of [['x', 0], ['y', 1], ['z', 2]]) { const v = 1 / (d[k] || 1e-9); let p = (b.lo[i] - o[k]) * v, q = (b.hi[i] - o[k]) * v; if (p > q) [p, q] = [q, p]; a = Math.max(a, p); e = Math.min(e, q); } return a <= e && a > 0 ? a : 1e9; }
-let slow = .012, calm = 0, refit = true, Q = 1, nth = 0; const fit = () => { ratio = Math.min(vdp, lite ? 1 : 1.3) * Q; resize(); };
+let refit = true, nth = 0; const pace = new Pace(lite ? 5.5e5 : 9e5), fit = () => { ratio = pace.ratio(vw, vh, Math.min(vdp, 1.6)); resize(); };
 return {
   size(w, h, dp) { vw = w; vh = h; vdp = dp; refit = true; }, chat: chatMsg,
-  frame(m) { if (refit) { refit = false; fit(); } OPEN.value = m.open ?? 1; ASP.value = vw / vh; const dt = Math.min(m.dt, .1);
+  frame(m) { if (m.box && (m.box[2] !== vw || m.box[3] !== vh)) { vw = m.box[2]; vh = m.box[3]; refit = true; } if (refit) { refit = false; fit(); } OPEN.value = m.open ?? 1; ASP.value = vw / vh; const dt = Math.min(m.dt, .1);
     let o = null; if (m.enter) rover.enter(m.enter); if (m.input) { o = rover.step(m.dt, { ...m.input, aspect: vw / vh }); camera.position.fromArray(o.pos); camera.quaternion.fromArray(o.q); camera.fov = o.fov; } else { camera.position.fromArray(m.pos); camera.quaternion.fromArray(m.q); camera.fov = m.fov; }
-    const l = camera.position.length(); camera.near = Math.max(.04, (l - 9) * .6); camera.far = 100 + l * 1.4; camera.aspect = vw / vh; camera.updateProjectionMatrix(); passDof.u.nr.value = camera.near; passDof.u.fr.value = camera.far;
+    const l = camera.position.length(); camera.near = Math.max(.04, (l - 9) * .6); camera.far = 100 + l * 1.4; if (m.view) { camera.aspect = m.view[0] / m.view[1]; camera.setViewOffset(...m.view, vw, vh); } else { camera.clearViewOffset(); camera.aspect = vw / vh; camera.updateProjectionMatrix(); } passDof.u.nr.value = camera.near; passDof.u.fr.value = camera.far;
     clock += dt; TIME.value = clock; const s = .35 + .3 * Math.sin(clock * .43); WIND.set(s * 1.1, 0, -.6 * s); deskStep(dt, clock); starStep(clock); tvStep(dt, clock); smokeStep(dt); emberL.intensity = .05 * Math.max(0, EMB.value - .2);
     renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = nth++ % 3 === 0; lens.F.value = o ? o.focus : m.focus; lens.A.value = .011 * (o ? o.ap : m.ap ?? 1); draw();
-    if (m.dt < .3) slow = mix(slow, m.dt, .06); if (m.steady && ++calm > 60) { if (slow > .024 && Q > .45) { Q *= .84; refit = true; calm = 0; } else if (slow < .0172 && Q < 1) { Q = Math.min(1, Q * 1.1); refit = true; calm = -240; } }
+    if (pace.frame(m.dt, m.steady)) refit = true;
     return o ? { pos: o.pos, q: o.q, fov: o.fov, focus: o.focus, ap: o.ap, want: o.want, auto: o.auto } : null; } };
 }

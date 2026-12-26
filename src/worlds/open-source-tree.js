@@ -63,7 +63,7 @@ function buildLight(scene, quality) {
   sun.target.position.copy(T);
   sun.castShadow = true;
   sun.name = "sun";
-  const s = quality ? 4096 : 2048;
+  const s = quality ? 3072 : 2048;
   sun.shadow.mapSize.set(s, s);
   Object.assign(sun.shadow.camera, { left: -SH.half, right: SH.half, top: SH.half, bottom: -SH.half, near: SH.near, far: SH.far });
   sun.shadow.bias = -3e-4;
@@ -786,10 +786,10 @@ function buildTree(scene, tree, bounce, quality) {
   wm.castShadow = wm.receiveShadow = true;
   wm.customDepthMaterial = dress(new MeshDepthMaterial({ depthPacking: RGBADepthPacking }), { pars: barkPars, vert: "transformed += windAt(position);", depth: true });
   root.add(wm);
-  const want = quality ? 21e3 : 9500, S = tree.sites, pos = new Float32Array(want * 4), rot = new Float32Array(want * 4), vr = new Float32Array(want * 2), bo = new Float32Array(want * 3), q = new Quaternion(), tw = new Quaternion(), d = V3(), size = quality ? 0.1 : 0.145;
-  const tone = S.map(() => r());
+  const want = quality ? 15e3 : 8000, S = tree.sites, pos = new Float32Array(want * 4), rot = new Float32Array(want * 4), vr = new Float32Array(want * 2), bo = new Float32Array(want * 3), q = new Quaternion(), tw = new Quaternion(), d = V3(), size = quality ? 0.118 : 0.158;
+  const tone = S.map(() => r()), hop = 7919; // sites in a scattered order, so any first part of the list is a thinner tree and not half a tree
   for (let i = 0; i < want; i++) {
-    const k = i % S.length, s = S[k];
+    const k = i * hop % S.length, s = S[k];
     d.set(r() * 2 - 1, r() * 2 - 0.9, r() * 2 - 1).normalize();
     const R = 0.05 + 0.24 * Math.cbrt(r()), x = s.x + d.x * R, y = s.y + d.y * R * 0.85, z = s.z + d.z * R;
     q.setFromUnitVectors(Y, d).multiply(tw.setFromAxisAngle(Y, r() * 6.28));
@@ -851,7 +851,8 @@ function buildTree(scene, tree, bounce, quality) {
     m.geometry.boundingSphere = new Sphere(V3(), 14);
     scene.add(m);
   }
-  return { root, count: want };
+  // far away a thinner tree looks the same
+  return { root, thin(k) { bloom.geometry.instanceCount = shade.geometry.instanceCount = Math.max(400, Math.round(want * k)); } };
 }
 
 // src/observer.js
@@ -989,7 +990,7 @@ var unusual = (a) => {
   return o;
 };
 function createObserver({ scene, camera, rig, floor = () => -Infinity, avoid = null, home = V32(), bounds = 26, height = [0.95, 3.3], lens = [12, 54], stride = 1, ignore = (o) => o.userData.background }) {
-  const f = V32(), a = V32(), b = V32(), q = new Quaternion(), fw = V32();
+  const f = V32(), a = V32(), b = V32(), fw = V32();
   const spring = (x, to, o, w, z, dt) => {
     const n = Math.max(1, Math.ceil(dt / 0.02)), h = dt / n;
     for (let i = 0; i < n; i++) {
@@ -1565,7 +1566,7 @@ function headmount(camera, T, amount, { phase = 0, pace = 0, lean = 0 } = {}) {
 
 // src/roam.js
 var Y3 = V3(0, 1, 0);
-var D2R2 = Math.PI / 180;
+
 var minY = (x, z) => groundY(x, z) + 0.28;
 var SHOTS = [
   { dur: 9, f: (k) => ({ pos: V3(lerp2(1.5, 0.5, k), lerp2(0.75, 1.5, k), lerp2(16.5, 13.6, k)), tgt: V3(lerp2(-4.3, -4.1, k), lerp2(3.9, 4.2, k), 0), fov: 50, ap: 0.8, rack: [[0, 2.2], [2.6, 14.5]] }) },
@@ -1697,7 +1698,6 @@ function createRoam({ scene, cam }) {
   };
 }
 
-
 /** The whole world, ready to be drawn by somebody else's lens. */
 export async function createCherry(renderer, quality) {
   const scene = new Scene(), air = new Scene(), cam = new PerspectiveCamera(47, 1, 0.12, 2400);
@@ -1708,12 +1708,13 @@ export async function createCherry(renderer, quality) {
   const glow = new HemisphereLight(0xc79bff, 0x5a2140, 0); scene.add(glow); // starlight on the night side, only seen from space
   const tree = growTree(quality), bounce = createBounce(tree.sites, groundY, DIRT, new Color(1, 0.36, 0.68));
   buildGround(scene, bounce, quality);
-  buildTree(scene, tree, bounce, quality);
+  const boughs = buildTree(scene, tree, bounce, quality);
   await sky.ready;
   return { scene, air, cam, U, groundY, starDir: LOGO_DIR, roam: createRoam({ scene, cam }), eye: createEye(renderer),
     /** k: 1 on the ground, 0 out in space. curve: 1 / radius of the planet right now */
     update(T, k, curve, star) {
       if (star) { const s = scene.getObjectByName("sun"); s.position.copy(star).lerp(SUN, k).normalize().multiplyScalar(45).add(s.target.position); }
+      boughs.thin(k > 0 ? 1 : 0.1);
       U.uTime.value = T; U.uAir.value = k; U.uCurve.value = curve; sky.wool.opacity = k;
       scene.fog.near = 13 + (1 - k) * 4000; scene.fog.far = 120 + (1 - k) * 40000; glow.intensity = 0.9 * (1 - k);
       if (k > 0) sky.update(T);

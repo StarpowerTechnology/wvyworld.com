@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<!-- Knits the site's buttons into pictures. Serve this folder, open this page, change the names, press Knit, and put the files in img/buttons and css. -->
+<html lang="en"><meta charset="utf-8"><title>Knit buttons</title>
+<body style="background:#3a2a66;color:#fff;font:16px system-ui"><textarea id="names" rows="8">Back to space
+See WVY-23M
+Explore freely
+Done exploring
+GitHub
+Hugging Face
+Discord</textarea><button id="go">Knit</button><div id="out"></div>
+<script type="module">
+import { makeLoom } from './yarn.js';
+const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''), M=22;
+window.knit=async(names)=>{ const files={}; let css='/* made by tools/knit-buttons.html */\n'; for(const t of names){ const c=document.createElement('canvas'); document.body.append(c); const loom=makeLoom(c), s=17.5, w=Math.ceil(loom.measure(t,s))+58, h=54, W=w+M*2, H=h+M*2; loom.size(W,H,3); const p=loom.piece({plump:1.12}); p.show=1; p.shape(w-4,h-4,(h-4)/2); p.words([t],s,24,(w-4-loom.measure(t,s))/2,(h-4-s*1.22)/2-3.5,null); p.pose(W/2+3,H/2-3,0,0,0,0); loom.draw(); loom.draw(); const u=c.toDataURL('image/webp',.86); files[slug(t)+'.webp']=u; css+=`.knit[data-knit="${slug(t)}"] { width:${w}px; height:${h}px; } .knit[data-knit="${slug(t)}"]::before { background-image:url(../img/buttons/${slug(t)}.webp); }\n`; c.remove(); loom.gl.dispose(); loom.gl.forceContextLoss(); } files['buttons.css']='data:text/css,'+encodeURIComponent(css); return files; };
+document.getElementById('go').onclick=async()=>{ const f=await knit(document.getElementById('names').value.split('\n').map(s=>s.trim()).filter(Boolean)); out.replaceChildren(); for(const n in f){ const a=document.createElement('a'); a.href=f[n]; a.download=n; a.textContent=n; a.style.cssText='display:block;color:#fff'; if(n.endsWith('webp')){ const i=new Image(); i.src=f[n]; a.append(i); } out.append(a); } };
+</script>

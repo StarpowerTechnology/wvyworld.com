@@ -1,0 +1,8 @@
+/* made by tools/knit-buttons.html */
+.knit[data-knit="back-to-space"] { width:179px; height:54px; } .knit[data-knit="back-to-space"]::before { background-image:url(../img/buttons/back-to-space.webp); }
+.knit[data-knit="see-wvy-23m"] { width:186px; height:54px; } .knit[data-knit="see-wvy-23m"]::before { background-image:url(../img/buttons/see-wvy-23m.webp); }
+.knit[data-knit="explore-freely"] { width:179px; height:54px; } .knit[data-knit="explore-freely"]::before { background-image:url(../img/buttons/explore-freely.webp); }
+.knit[data-knit="done-exploring"] { width:190px; height:54px; } .knit[data-knit="done-exploring"]::before { background-image:url(../img/buttons/done-exploring.webp); }
+.knit[data-knit="github"] { width:119px; height:54px; } .knit[data-knit="github"]::before { background-image:url(../img/buttons/github.webp); }
+.knit[data-knit="hugging-face"] { width:177px; height:54px; } .knit[data-knit="hugging-face"]::before { background-image:url(../img/buttons/hugging-face.webp); }
+.knit[data-knit="discord"] { width:125px; height:54px; } .knit[data-knit="discord"]::before { background-image:url(../img/buttons/discord.webp); }

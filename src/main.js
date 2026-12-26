@@ -6,26 +6,26 @@ import { createCherry, installSoftShadows } from './worlds/open-source-tree.js';
 import { makeUniverse, GUESTS, flare } from './core/universe.js';
 import { makeCard, SIZE } from './worlds/model-card.js';
 import { CHAPTERS, PLANETS, HOME, STAR, OPEN, MODEL, NIGHT, CHAT, CONTACT } from './content.js';
-import { VISIT, poseOf, monitor, lean } from './core/flights.js';
+import { VISIT, poseOf, monitor, lean, tour } from './core/flights.js';
 import { spot, pictures } from './worlds/contact-badges.js';
 import { mascotKit } from './worlds/mascot.js';
 import { makeGuest } from './core/world-loader.js';
 import { GAS, cloudFall } from './worlds/chat-planet.js';
-import { makeYarnChat } from './chat/chat.js';
-import { makeYarnButtons } from './yarn/yarn.js';
+import { makeChat } from './chat/chat.js';
+import { Pace } from './core/pace.js';
+import { makeDetail } from './core/detail.js';
 import { Uni, arc } from './core/layout.js';
 const { $n, I, Et, Dt, Bt, HOLD, ease, Nr } = W, $=id=>document.getElementById(id), nap=()=>new Promise(r=>setTimeout(r,20));
 
 { // the words again for search engines and screen readers, the chapter menu, and the planet buttons
   const el=(t,p,o={})=>{ const e=Object.assign(document.createElement(t),o); p.append(e); return e; }, home=CHAPTERS.at(-1), say=(c,h)=>{ const s=el("section",$("story")); el(h,s,{textContent:c.title}); if(c.line) el("p",s,{textContent:c.line}); return s; };
-  say(home,"h1"); CHAPTERS.slice(0,-1).forEach(c=>{ say(c,"h2"); const a=el("a",$("rail"),{href:"#"+c.id}); el("span",a,{textContent:c.title}); }); say(CHAT,"h2"); say(CONTACT,"h2"); CONTACT.links.forEach((l,i)=>{ for(const k of ["ghost","knit"]){ const a=el("a",$("links"),{href:l.url,target:"_blank",rel:"noopener",className:k,textContent:l.name}); if(k==="ghost"){ a.tabIndex=-1; a.setAttribute("aria-hidden","true"); } else a.id="link"+i; } }); for(const n of NIGHT) if(n.title) say(n,"h2"); say(OPEN,"h2"); el("a",say(MODEL,"h2"),{href:MODEL.card.url,textContent:MODEL.card.button,tabIndex:-1});
+  say(home,"h1"); CHAPTERS.slice(0,-1).forEach(c=>{ say(c,"h2"); const a=el("a",$("rail"),{href:"#"+c.id}); el("span",a,{textContent:c.title}); }); say(CHAT,"h2"); say(CONTACT,"h2"); CONTACT.links.forEach(l=>{ for(const k of ["ghost","knit"]){ const a=el("a",$("links"),{href:l.url,target:"_blank",rel:"noopener",className:k,textContent:l.name}); if(k==="knit") a.dataset.knit=l.name.toLowerCase().replace(/[^a-z0-9]+/g,"-"); if(k==="ghost"){ a.tabIndex=-1; a.setAttribute("aria-hidden","true"); } } }); for(const n of NIGHT) if(n.title) say(n,"h2"); say(OPEN,"h2"); el("a",say(MODEL,"h2"),{href:MODEL.card.url,textContent:MODEL.card.button,tabIndex:-1});
   for(const p of PLANETS){ const a=el("a",$("planets"),{href:"#"+p.id,textContent:p.ready?p.name:p.name+", coming soon"}); if(!p.ready) a.setAttribute("aria-disabled","true"); }
   Object.assign($("card"),{href:MODEL.card.url}); $("card").setAttribute("aria-label",MODEL.card.button+": "+MODEL.card.owner+"/"+MODEL.card.name);
 }
 
 async function start(){
   const canvas=$("gl"), coarse=matchMedia("(pointer: coarse)").matches, calm=matchMedia("(prefers-reduced-motion: reduce)").matches, tier=coarse||Math.min(innerWidth,innerHeight)<520?0:1;
-  const load=async(f,msg)=>{ $("fill").style.transform=`scaleX(${f})`; if(msg) $("loadmsg").textContent=msg; await nap(); };
   W.rh(tier); const gl=new WebGLRenderer({canvas,antialias:false,powerPreference:"high-performance"});
   gl.shadowMap.enabled=true; gl.shadowMap.type=1; gl.shadowMap.autoUpdate=false; gl.setPixelRatio(1);
   // each world has its own soft-shadow code; three.js reads it when a world is drawn for the first time
@@ -35,33 +35,32 @@ async function start(){
   // the worlds that bring their own renderer are built in their own threads, one after another, once the first picture is up
   const guests={}, still=!!window.__still; for(const [id,v] of Object.entries(VISIT)){ const z=v.stops[0](1.6), arr=p=>({pos:p.pos.toArray(),q:p.q.toArray(),fov:p.fov,focus:p.focus||20,ap:1}), G0=GUESTS[v.guest], far=G0.look.clone().multiplyScalar(G0.R*14).add(G0.c), fq=new PerspectiveCamera(); fq.position.copy(far); fq.lookAt(G0.c);
     const space={pos:far.toArray(),q:fq.quaternion.toArray(),fov:18,focus:200,ap:1,k:0,curve:v.curve(1e3),dt:.016}, land={...arr(z),k:1,curve:0,open:1,dt:.016}; const q=guests[id]={ id, v, vis:0, ramp:0, o:null, g:makeGuest({extra:id==="contact"?pictures(CONTACT.links):null,id:v.guest,file:v.file,make:v.make,lite:!tier,local:still,warm:still?[]:id==="chat"?[land]:[space,{...arr(z),k:.5,curve:v.curve(1e3)*.5,dt:.016},land]}) }; q.g.size(Math.max(2,canvas.clientWidth),Math.max(2,canvas.clientHeight),devicePixelRatio||1); }
-  if(!still){ guests.research.g.load(); guests.contact.g.load(); } await load(.04); const sky=W.hh(gl,scene,tier), lights=W.ah(scene,tier);
-  await load(.1); W.Flock.setup(CHAPTERS.find(c=>c.birds)?.birds||["flamingo"]); W.Flock.set(0); const isle=W.mh(scene); await load(.26); const yacht=W.Th(scene); await load(.34); const birds=W.bh(scene);
-  await load(.4); const sea=W.dh(scene,tier), wind=W.Ah(scene,tier); sea.uni.uYacht.value.set(W.Fe.x,W.Fe.z,W.Fe.yaw);
+  if(!still){ guests.research.g.load(); guests.contact.g.load(); } await nap(); const sky=W.hh(gl,scene,tier), lights=W.ah(scene,tier);
+  await nap(); W.Flock.setup(CHAPTERS.find(c=>c.birds)?.birds||["flamingo"]); W.Flock.set(0); const isle=W.mh(scene); await nap(); const yacht=W.Th(scene); await nap(); const birds=W.bh(scene);
+  await nap(); const sea=W.dh(scene,tier), wind=W.Ah(scene,tier); sea.uni.uYacht.value.set(W.Fe.x,W.Fe.z,W.Fe.yaw);
   lights.fill.color.set("#ffe6d8"); lights.fill.intensity=1.25; const story=W.makeStory(scene,{birds,yacht,isle},lights), N=story.stops.length;
-  for(const st of story.stops){ story.build(st); await load(.44+.16*(st.i+1)/N); }
-  const shine=flare(), logo=mascotKit(THREE)({lite:true}); sky.star.parent.add(shine.m,logo.object); logo.object.traverse(o=>{ if(!o.isMesh) return; o.castShadow=o.receiveShadow=false; o.frustumCulled=false; if(!o.material.lit){ o.material.lit=true; o.material.onBeforeCompile=s=>{ s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*vec3(.80,.80,.72);'); }; } }); const water=W.makeWater(gl), devices=W.makeDevices(), streaks=W.makeStreaks(), power=W.makePower(sky.star), cam2=new PerspectiveCamera(38,1.6,.12,900); scene.add(devices.g,streaks.m);
+  for(const st of story.stops){ story.build(st); await nap(); }
+  const shine=flare(), logo=mascotKit(THREE)({lite:true}); sky.star.parent.add(shine.m,logo.object); logo.object.traverse(o=>{ if(!o.isMesh) return; o.castShadow=o.receiveShadow=false; o.frustumCulled=false; if(!o.material.lit){ o.material.lit=true; o.material.onBeforeCompile=s=>{ s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nvec3 yarn=diffuseColor.rgb; diffuseColor.rgb*=.3; totalEmissiveRadiance+=yarn*vec3(.98,1.,.95)*(.14+1.05*pow(clamp(dot(normal,normalize(vec3(-.45,.55,.7))),0.,1.),1.7));'); }; } }); const water=W.makeWater(gl), devices=W.makeDevices(), streaks=W.makeStreaks(), power=W.makePower(sky.star), cam2=new PerspectiveCamera(38,1.6,.12,900); scene.add(devices.g,streaks.m);
   const eyes=[]; scene.traverse(o=>{ if(o.userData.ball) eyes.push(o); });
-  await load(.62,"Growing the tree"); const uni=makeUniverse(scene); await nap(); const B=await createCherry(gl,tier), camB=B.cam;
-  await load(.86,"Hanging the planets");
+  await nap(); const uni=makeUniverse(scene); await nap(); const B=await createCherry(gl,tier), camB=B.cam;
+  await nap();
   // the knitted words of the open source page: drawn with the cherry world, lit by their own lamps
   const page=new Scene(), key=new DirectionalLight("#ffe9dc",3.1), rim=new DirectionalLight("#ff7fc0",2.4); key.position.set(-3,6,9); rim.position.set(-7,5,-6); page.add(key,rim,new HemisphereLight("#d9b8ff","#5a2140",1.1));
   const stand=(p,t,pt,tt)=>{ const pos=I(), tgt=I(), a=I(...p), b=I(...pt), c=I(...t), d=I(...tt); return ()=>{ const k=Et((1.15-Uni.a)/.5); return { pos:pos.lerpVectors(a,b,k), tgt:tgt.lerpVectors(c,d,k), mm:25.7, ap:.3, near:I(), subject:I(0,4,0) }; }; };
   const openP=story.make(OPEN,40,page,{ text:{x:-.475,y:-.13,w:.43,h:.36,d:7,stick:1,turn:.14,lines:2}, at:stand([.8,2.2,14.6],[-4.3,4.5,0],[2.2,2.3,15.5],[-1.1,8.2,0]) });
   const model=story.make(MODEL,41,page,{ text:{x:.44,y:.52,w:.42,h:.2,ty:.62,th:.13,d:7,stick:1,turn:-.1}, at:stand([2.4,3.6,28],[9,5.4,0],[1.5,3.8,28],[.4,10.5,0]) });
   story.build(openP); story.build(model); const card=makeCard(MODEL.card); page.add(card.root);
-  const free=W.Ph({cam:camera,birds,yacht,isle,star:sky.star}), lens=W.Za(gl,tier); await load(.92);
+  const free=W.Ph({cam:camera,birds,yacht,isle,star:sky.star}), lens=W.Za(gl,tier); await nap();
 
   for(const q of Object.values(guests)) q.o=uni.list.find(o=>o.p.id===q.id); const fall=cloudFall(); uni.over.add(fall.m); let refit=false;
-  const knobs=makeYarnButtons(['up','next','wander','back','keep','madeshut','link0','link1','link2'],coarse);
-  let made=false, zoom=0, still2=0; const badges=[...$("links").children]; badges.forEach((a,i)=>{ for(const [n,k] of [["pointerenter",1],["pointerleave",0],["focus",1],["blur",0]]) a.addEventListener(n,()=>{ badges.hot=k?i>>1:-1; }); }); badges.hot=-1; const chat=makeYarnChat({ onTalk:m=>guests.chat.g.chat(m), onOpen:name=>{ made=!!name; guests.chat.g.chat({open:name}); document.body.classList.toggle("made",made); } });
+  let made=false, zoom=0, still2=0; const badges=[...$("links").children]; badges.forEach((a,i)=>{ for(const [n,k] of [["pointerenter",1],["pointerleave",0],["focus",1],["blur",0]]) a.addEventListener(n,()=>{ badges.hot=k?i>>1:-1; }); }); badges.hot=-1; const chat=makeChat({ onTalk:m=>guests.chat.g.chat(m), onOpen:name=>{ made=!!name; guests.chat.g.chat({open:name}); document.body.classList.toggle("filed",made); }, onType(){ guests.chat.g.chat({listen:true}); clearTimeout(hush); hush=setTimeout(()=>guests.chat.g.chat({listen:false}),1800); } }); let hush=0, asm=0, touring=0, tourT=0;
   const visitor={ st:{keys:new Set(),stick:[0,0],wantFov:40,ap:1}, dx:0, dy:0, zk:1, ik:1, look(x,y){ this.dx+=x; this.dy+=y; }, zoom(k){ this.zk*=k; }, iris(k){ this.ik*=k; }, stir:false };
-  let w=2,h=2,quality=1;
-  const resize=()=>{ const cw=Math.max(2,canvas.clientWidth), ch=Math.max(2,canvas.clientHeight); let r=Math.min(devicePixelRatio||1,tier?1.6:1.25); r=Math.min(r,Math.sqrt((tier?21e5:95e4)/(cw*ch)))*quality; w=Math.round(cw*r); h=Math.round(ch*r); gl.setSize(w,h,false); lens.setSize(w,h); Uni.a=cw/ch; for(const v of Object.values(guests)) v.g.size(cw,ch,devicePixelRatio||1); chat.resize(); };
+  let w=2,h=2,css=""; const pace=new Pace(tier?1.25e6:7e5);
+  const resize=()=>{ const cw=Math.max(2,canvas.clientWidth), ch=Math.max(2,canvas.clientHeight), dp=devicePixelRatio||1, r=pace.ratio(cw,ch,Math.min(dp,tier?1.6:1.25)); w=Math.round(cw*r); h=Math.round(ch*r); gl.setSize(w,h,false); lens.setSize(w,h); Uni.a=cw/ch; if(css!==(css=[cw,ch,dp].join())) for(const v of Object.values(guests)) v.g.size(cw,ch,dp); };
   resize(); addEventListener("resize",()=>{ refit=true; });
 
   // heavy little stitches that nobody can see from space
-  const fine=[]; for(const o of scene.children) if(o!==sky.star.parent.parent&&!story.stops.some(t=>t.group===o)&&!uni.list.some(p=>[p.g,p.name,p.soon,p.air].includes(o))) o.traverse(m=>{ if(m.isInstancedMesh||m.isLineSegments) fine.push(m); });
+  const fine=[]; for(const o of scene.children) if(o!==sky.star.parent.parent&&!story.stops.some(t=>t.group===o)&&!uni.list.some(p=>[p.name,p.soon,p.air].includes(o))) o.traverse(m=>{ if(m.isInstancedMesh||m.isLineSegments) fine.push(m); }); const detail=makeDetail(scene);
 
   /* TRACKS. Space is home. Each open planet has a track that starts there: x counts screens of scroll (1 = two screen heights).
      about:    0..DIVE fly down to the island, then the slides, then back out to space
@@ -76,10 +75,10 @@ async function start(){
   /* world: null (space), about, open-source, research, chat.  mode: track, roam (free camera on the island), wander (by the tree), visit (in a visiting world)
      play: a track being played by a click.  fly: a direct move off the track (out, up, back, settle) */
   const now=()=>performance.now()/1e3, held=new Map(), v=I(), O=I(0,1,0), TREE=I(0,3,0), P={pos:I(),q:new Quaternion(),fov:45}, sunFrom=new Color(), sunHome=story.stops[N-1];
-  let world=null, x=0, xt=0, play=null, BT=0, odd=0, mode="track", fly=null, T=0, s=END, ev=0, born=0, idle=0, here=-1, party=-1, pointer=null, lastMove=-9, lastKey=-9, touch=false, air=0, focus=150, iris=1, shown=[0,0], veil=0, was=-1, wasB=-1, shut=false, lastWheel=-9, glide=0;
+  let world=null, x=0, xt=0, play=null, BT=0, odd=0, nth=0, mode="track", fly=null, T=0, s=END, ev=0, born=0, idle=0, here=-1, party=-1, pointer=null, lastMove=-9, lastKey=-9, touch=false, air=0, focus=150, iris=1, shown=[0,0], veil=0, was=-1, wasB=-1, shut=false, lastWheel=-9, glide=0;
   const snap=c=>({pos:c.position.clone(),q:c.quaternion.clone(),fov:c.fov}); let home=story.rest(w/h); home={pos:home.pos,q:home.q,fov:home.fov};
   const apply=(c,p)=>{ c.position.copy(p.pos); c.quaternion.copy(p.q); c.fov=p.fov; c.aspect=w/h; c.updateProjectionMatrix(); c.updateMatrixWorld(true); };
-  const toB=(p,U=uni)=>({pos:p.pos.clone().applyMatrix4(U.inv),q:U.rot.clone().invert().multiply(p.q),fov:p.fov}), camG=new PerspectiveCamera(); let mark=0;
+  const toB=(p,U=uni)=>({pos:p.pos.clone().applyMatrix4(U.inv),q:U.rot.clone().invert().multiply(p.q),fov:p.fov}), camG=new PerspectiveCamera();
   const toA=(c=camB,U=uni)=>{ camera.position.copy(c.position).applyMatrix4(U.world); camera.quaternion.copy(U.rot).multiply(c.quaternion); camera.fov=c.fov; camera.aspect=w/h; camera.updateProjectionMatrix(); camera.updateMatrixWorld(true); };
   const push=id=>{ if(location.hash.slice(1)===id) return; try{ history.pushState(null,"","#"+id); }catch{} };
   const free2=()=>mode!=="track", page2=()=>Math.max(innerHeight,700); // short windows scroll at the same pace
@@ -99,7 +98,7 @@ async function start(){
   // what a world still needs is fetched on the way there, never before anybody asks for it
   function ahead(id){ guests[id]?.g.load(); if(id==="chat") chat.boot(); }
   function arrive(){ world=null; x=xt=0; play=null; shut=true; glide=0; for(const o of uni.list) o.want=0; push("home"); dress(); }
-  function leave(){ if(fly||!world) return; if(mode!=="track") mode="track"; play=null; glide=0; const B1=world==="open-source", G1=guests[world]; chat.closePane(); if(x<=DIVE&&!calm) return to(0,1.2+3.8*x/DIVE);
+  function leave(){ if(fly||!world) return; if(mode!=="track") mode="track"; play=null; glide=0; const B1=world==="open-source", G1=guests[world]; chat.shutFile(); if(x<=DIVE&&!calm) return to(0,1.2+3.8*x/DIVE);
     if(calm){ veil=1; return arrive(); } if(B1||G1) fly={kind:"up",t:0,dur:5.4,from:snap(G1?camG:camB)}; else { sunFrom.copy(lights.sun.color); fly={kind:"out",t:0,dur:5.6,from:snap(camera),sun:lights.sun.intensity,s0:s,j:story.state.i}; } dress(); }
   function roam(on){ if(fly||play) return; if(on){ if(guests[world]){ const g=guests[world].g; g.enter={pos:camG.position.toArray(),q:camG.quaternion.toArray(),fov:camG.fov,focus}; g.pose=null; Object.assign(visitor,{dx:0,dy:0,zk:1,ik:1,stir:true}); mode="visit"; } else if(world==="open-source"){ const st=B.roam.st, e=new Vector3(0,0,-1).applyQuaternion(camB.quaternion); st.pos.copy(camB.position); st.yaw=Math.atan2(-e.x,-e.z); st.pitch=Math.asin(e.y); st.fov=st.wantFov=camB.fov; st.vel.set(0,0,0); st.focus=focus; st.ap=1; B.roam.setAuto(false); mode="wander"; } else { free.enter(); free.st.focus=focus; iris=1; mode="roam"; } dress(); hint(); }
     else { fly={kind:mode==="roam"?"back":"settle",t:0,dur:2,from:snap(mode==="roam"?camera:mode==="visit"?camG:camB)}; mode="track"; dress(); } }
@@ -113,7 +112,7 @@ async function start(){
 
   // --- scrolling by hand
   function pick(cx,cy){ let best=null, bd=1e9; pads.forEach((a,i)=>{ const r=a.getBoundingClientRect(), d=Math.hypot(cx-r.x-r.width/2,cy-r.y-r.height/2)-r.width/2; if(d<0&&d<bd||bd>=0&&d<bd&&PLANETS[i].ready){ bd=d; best=i; } }); return best; } // the planet under the pointer, else the nearest open one
-  function scroll(px,cx,cy){ if(fly||free2()||!warmed||made) return; lastMove=now(); if(chat.has(cx,cy)&&chat.scroll(px)) return; if(play){ if(play.t<.05) return; play=null; xt=x; dress(); }
+  function scroll(px,cx,cy){ if(fly||free2()||!warmed||made) return; lastMove=now(); if(play){ if(play.t<.05) return; play=null; xt=x; dress(); }
     if(!world){ if(px<=0||shut) return; const i=pick(cx,cy); if(i===null) return; if(!PLANETS[i].ready){ if(uni.list[i].kick<.1) uni.list[i].kick=1; return; } if(!can(PLANETS[i].id)) return; world=PLANETS[i].id; ahead(world); x=xt=0; push(world); dress(); }
     xt=Et(xt+px/(2*page2()),0,LEN[world]); }
 
@@ -123,7 +122,11 @@ async function start(){
   const dummy=new PerspectiveCamera(), v2=q=>{ dummy.quaternion.copy(q); return dummy; }; live.x=live.y=0; live.f=0;
   const mixP=(p,q,e)=>({pos:p.pos.clone().lerp(q.pos,e),q:p.q.clone().slerp(q.q,e),fov:Dt(p.fov,q.fov,e)});
 
-  function frame(dt){
+  // the chat window is put together on the way in and comes apart on the way out; the room moves over to the part it leaves free
+  let view=[0,0,innerWidth,innerHeight], box=view;
+  function frameRoom(dt,e,kind,f){ const W2=innerWidth, H2=innerHeight, goal=mode!=="track"||kind==="up"?0:kind==="settle"?Bt(.2,1,f):Bt(.5,1,x/DIVE); asm=calm?Math.round(goal):Et(asm+Et(goal-asm,-dt*1.1,dt*1.1)); chat.assemble(asm); const R=chat.room(), top=84*Bt(0,.6,zoom), m=soft(asm); view=[R[0]*m,(R[1]+top)*m,Dt(W2,R[2],m),Dt(H2,R[3]-top,m)]; box=asm>=1?R:[0,0,W2,H2]; document.body.style.setProperty("--room",R[0]+"px"); }
+
+  function frame(dt){ nth++;
     const a=w/h; $n.uTime.value=T; born+=dt; veil=Math.max(0,veil-dt*1.6); live.f=1-Math.exp(-dt*3); const resting=!calm&&now()-Math.max(lastMove,lastKey)>3; idle+=((resting?1:0)-idle)*(1-Math.exp(-dt*1.1));
     // ---- where are we on the track
     if(fly) fly.t=Math.min(1,fly.t+dt/fly.dur); const f=fly?ease(fly.t):0, K=calm?0:.55+.3*idle;
@@ -141,13 +144,14 @@ async function start(){
         if(kind==="up") p=dive(1-f,p0,fly.from); else if(e<1) p=dive(e,p0,p1); else p=p1; if(kind==="settle") p={...mixP(fly.from,p,f),pos:arc(fly.from.pos,p.pos,TREE,f)};
         apply(camB,p); const dd=p.pos.distanceTo(TREE), g=Bt(.5,.92,kind==="up"?1-f:e); look={focus:Dt(Math.max(6,dd),Dt(Dt(8.4,10.5,.5+.5*Math.sin(T*.33)),7.4,pull),g),aperture:Dt(.04,.34,g)}; }
       d=camB.position.distanceTo(TREE); const still=mode==="wander"||kind==="settle"; k=still?1:1-Bt(34,88,d); c=still?0:Bt(34,80,d)/20; toA(); }
-    if(V){ const U=V.o, C=V.v.c, p0=toB(home,U), Z=poseOf(V.v,x-DIVE,a,ease), p1=live(Z,(V.id==="chat"?.32:.8)*K,1.5); let p; const L0=GUESTS[V.v.guest].c;
-      if(V.id==="chat"){ p1.pos.sub(Z.pos).multiplyScalar(.22).add(Z.pos); zoom=Et(zoom+dt/(calm?.2:made?2.7:2.2)*(made?1:-1)); if(zoom>0){ const M=monitor(innerWidth,innerHeight), g=lean(p1,M,zoom), kz=Bt(.35,1,zoom); Object.assign(p1,g); Z.focus=Dt(Z.focus,M.focus,kz); Z.ap=Dt(Z.ap,M.ap,kz); if(made&&zoom>=1) chat.runPane(M.rect); } }
+    if(V){ if(V.id==="chat") frameRoom(dt,e,kind,f); const U=V.o, C=V.v.c, aV=V.id==="chat"?view[2]/view[3]:a, p0=toB(home,U), Z=poseOf(V.v,x-DIVE,aV,ease), p1=live(Z,(V.id==="chat"?.32:.8)*K,1.5); let p; const L0=GUESTS[V.v.guest].c;
+      if(V.id==="chat"){ p1.pos.sub(Z.pos).multiplyScalar(.22).add(Z.pos); const busy=chat.busy&&!made&&mode==="track"&&!play&&!fly&&!calm&&asm>=1; if(busy&&touring<=0) tourT=0; touring=Et(touring+dt*(busy?.3:-.42)); if(touring>0){ tourT+=dt; Object.assign(p1,mixP(p1,tour(tourT,aV),soft(touring))); Z.focus=Dt(Z.focus,p1.pos.distanceTo(tour.mid),soft(touring)); }
+        zoom=Et(zoom+dt/(calm?.2:made?2.7:2.2)*(made?1:-1)); if(zoom>0){ const M=monitor(view[2],view[3]), kz=Bt(.35,1,zoom); Object.assign(p1,lean(p1,M,zoom)); Z.focus=Dt(Z.focus,M.focus,kz); Z.ap=Dt(Z.ap,M.ap,kz); if(made&&zoom>=1) chat.runFile(view); } }
       if(mode==="visit"){ const q=V.g.pose; p=q?{pos:v.fromArray(q.pos).clone(),q:new Quaternion().fromArray(q.q),fov:q.fov}:snap(camG); if(q){ look={focus:q.focus,aperture:.04}; Object.assign(visitor.st,{wantFov:q.want,ap:q.ap}); document.body.classList.toggle("auto",q.auto); } }
       else { const dive=(u,A,Y)=>{ const pos=arc(A.pos,Y.pos,C,u,V.v.lift); camG.position.copy(pos); camG.up.set(0,1,0); camG.lookAt(L0.clone().lerp(C,Bt(.2,.7,u))); const q=A.q.clone().slerp(camG.quaternion,Bt(0,.3,u)).slerp(Y.q,Bt(.5,1,u)); pos.y=Math.max(pos.y,V.v.floor*Bt(60,20,pos.length())); return {pos,q,fov:Dt(A.fov,Y.fov,u)}; };
         if(kind==="up") p=dive(1-f,p0,fly.from); else if(e<1) p=dive(e,p0,p1); else p=p1; if(kind==="settle") p={...mixP(fly.from,p,f),pos:arc(fly.from.pos,p.pos,C,f)};
         const g=Bt(.5,.95,kind==="up"?1-f:e); look={focus:Dt(Math.max(6,p.pos.distanceTo(C)),Z.focus*(1+.06*Math.sin(T*.4)*(1-zoom)),g),aperture:.04,ap:Z.ap}; }
-      apply(camG,p); d=camG.position.distanceTo(C); const flat=mode==="visit"||kind==="settle"; k=flat?1:V.v.k(d); GAS.cover.value=0; if(V.id==="chat"){ k=Math.min(flat?1:1-Bt(2.7,4.7,d),V.ramp); GAS.cover.value=flat?1:1-Bt(6.3,12.5,d); GAS.travel.value+=dt*(.05+.5*GAS.cover.value*(1-k)*(kind==="up"||play&&play.b<play.a?-1:1)); fall.u.uT.value=T; fall.u.uAsp.value=a; fall.u.uTan.value=Math.tan(camG.fov*Math.PI/360); fall.u.uM.value.setFromMatrix4(camG.matrixWorld); } V.k=k; V.d=d; toA(camG,U); }
+      apply(camG,p); d=camG.position.distanceTo(C); const flat=mode==="visit"||kind==="settle"; k=flat||touring>0?1:V.v.k(d); GAS.cover.value=0; if(V.id==="chat"){ k=Math.min(flat||touring>0||zoom>0?1:1-Bt(2.7,4.7,d),V.ramp); GAS.cover.value=flat||touring>0||zoom>0?1:1-Bt(6.3,12.5,d); GAS.travel.value+=dt*(.05+.5*GAS.cover.value*(1-k)*(kind==="up"||play&&play.b<play.a?-1:1)); fall.u.uT.value=T; fall.u.uAsp.value=a; fall.u.uTan.value=Math.tan(camG.fov*Math.PI/360); fall.u.uM.value.setFromMatrix4(camG.matrixWorld); } V.k=k; V.d=d; toA(camG,U); }
     const cloud=V&&V.id==="chat"?GAS.cover.value:0; fall.m.visible=cloud>0; fall.u.uFade.value=Bt(0,1.2,born)*(1-veil); const needA=!V&&k<1||V&&(k<1||V.g.kShown<1)&&cloud<1, needC=cloud>0&&(k<1||V.g.kShown<1);
 
     if(needA){ // ---- the island, the other planets and the sky between them
@@ -165,7 +169,7 @@ async function start(){
       else { look=got; if(kind==="back") apply(camera,mixP(fly.from,snap(camera),f)); }
       const far=camera.position.length(), gate=mode!=="roam"&&(down||s>N-1.4||kind==="out"), deep=!world||inB||inG; space=deep?1:gate?Bt(44,118,far):0; $n.uSpace.value=space; $n.uCurve.value=(deep?1:gate?Bt(28,86,far):0)/HOME.R; near=deep?1:gate?Bt(58,Uni.view().pos.length()*.985,far):0;
       uni.update(camera,T,dt,space,near,cloud||(inB||inG?k:0),world); { const o=uni.list[0]; lights.sun.position.copy(o.sun).lerp(day0,1-near).normalize().multiplyScalar(40).add(lights.sun.target.position); } hang(near);
-      for(const o of eyes) o.visible=$n.uCurve.value<.004; for(const o of fine) o.visible=space<.985;
+      for(const o of eyes) o.visible=$n.uCurve.value<.004; for(const o of fine) o.visible=space<.985; detail.update(camera,h,$n.uCurve.value>0);
       const h1=I(1,0,0).applyQuaternion(birds.lead[0].root.quaternion); streaks.update(camera,h1,T,mode==="track"?fast:0);
       power.update(tour&&!fly&&s>powerAt-.06&&s<powerAt+.86&&(s-powerAt)/HOLD>.12,T,dt); W.setSweep(W.StarMat,["yarn","gold"],W.StarGlow.value*1.35-.1);
       if(W.SeaU.uSeaS.value>1&&space<.5){ if(pointer&&!touch&&now()-lastMove<.2){ v.set(pointer[0]*2-1,pointer[1]*2-1,.5).unproject(camera).sub(camera.position); if(v.y<-.01){ v.multiplyScalar(-camera.position.y/v.y).add(camera.position); water.put(v.x,v.z,.3,-.07); } } water.step(dt); }
@@ -178,12 +182,12 @@ async function start(){
       [openP,model].forEach((t,i)=>{ shown[i]+=(want[i]-shown[i])*(1-Math.exp(-dt*(want[i]?2.6:5))); if(shown[i]<.002&&!want[i]) shown[i]=0; story.words(t,shown[i],.5,T,dt,a,camB,touch?null:pointer); if(shown[i]) page.visible=true; }); placeCard(shown[1],dt,a); }
     air=k; if(needA||!V) lens.render(null,camera,{...look,look:inB?k:0,fade:Bt(0,1.2,born)*(1-veil),time:T,draw(){ // both worlds share one picture and one depth buffer
       gl.autoClear=false; gl.clear();
-      if(needA){ const cur=$n.uCurve.value; ShaderChunk.shadowmap_pars_fragment=shadeA; gl.shadowMap.needsUpdate=space<.98||cur!==was; was=cur; gl.render(scene,camera); }
-      if(showB){ ShaderChunk.shadowmap_pars_fragment=shadeB; if(k>0) gl.render(B.air,camB); if(k>.35) gl.clearDepth(); gl.shadowMap.needsUpdate=d<100||c!==wasB; wasB=c; gl.render(B.scene,camB); if(page.visible&&space<=0) gl.render(page,camB); ShaderChunk.shadowmap_pars_fragment=shadeA; }
+      if(needA){ const cur=$n.uCurve.value; ShaderChunk.shadowmap_pars_fragment=shadeA; gl.shadowMap.needsUpdate=cur!==was||space<.98&&nth%2===0; was=cur; gl.render(scene,camera); }
+      if(showB){ ShaderChunk.shadowmap_pars_fragment=shadeB; if(k>0) gl.render(B.air,camB); if(k>.35) gl.clearDepth(); gl.shadowMap.needsUpdate=c!==wasB||d<100&&nth%3===0; wasB=c; gl.render(B.scene,camB); if(page.visible&&space<=0) gl.render(page,camB); ShaderChunk.shadowmap_pars_fragment=shadeA; }
       if(needA&&space>.003){ gl.render(uni.dusk,camera); } if(page.visible&&space>0&&showB) gl.render(page,camB);
       gl.autoClear=true; }});
     if(needA&&space>.01||needC){ for(const o of uni.list) if(o.snap){ const u=o.snap.material.uniforms; u.tD.value=lens.picture.depth; u.uN.value.set(camera.near,camera.far,Bt(0,1.2,born)*(1-veil)); } gl.autoClear=false; gl.setRenderTarget(null); if(cloud>=1) for(const o of uni.list) if(o.snap) o.snap.visible=false; gl.render(uni.over,camera); gl.autoClear=true; }
-    visitors(dt,a,V,k,look,kind,!V&&!inB?(world==="about"?space:1):inB?1-k:cloud?1-cloud:0); chat.show(world==="chat"&&mode==="track"&&kind!=="up"&&x>DIVE*.9&&(!play||play.b>=x)); chat.frame(dt,touch?null:pointer); signs(world==="contact"&&mode==="track"&&!!V&&V.g.ready&&kind!=="up"&&x>DIVE*.93&&(!play||play.b>=x)); knobs.frame(dt,touch?null:pointer);
+    visitors(dt,a,V,k,look,kind,!V&&!inB?(world==="about"?space:1):inB?1-k:cloud?1-cloud:0); if(world!=="chat"&&asm>0){ asm=0; chat.assemble(0); } signs(world==="contact"&&mode==="track"&&!!V&&V.g.ready&&kind!=="up"&&x>DIVE*.93&&(!play||play.b>=x));
     if(mode==="roam") free.sight(lens.distanceAt(...(free.st.hover&&pointer?pointer:free.lookAtPoint())),free.st.hover?pointer:null);
     if(mode==="wander"){ if(B.roam.st.auto) B.eye.look(lens.picture,camB,T,B.roam.observer.see); else B.roam.sight(lens.distanceAt(...(pointer||[.5,.5]))); }
     // ---- the page around it
@@ -197,8 +201,8 @@ async function start(){
   function visitors(dt,a,V,k,look,kind,sky2){ for(const id in guests){ const q=guests[id], mine=V===q, room=id==="chat", lazy=room; if(!q.g.ready){ q.o.solid=1; q.ramp=0; continue; }
       const see=mine?1:lazy?0:sky2*(1-hides(q)), call=mine?!room||q.d<9:see>.003; if(call&&!q.on) q.first=q.g.shown; q.on=call; const live=call&&q.g.shown>q.first+(still?0:1); q.ramp=live?Math.min(1,q.ramp+dt*(room?1.7:2.5)):0; q.vis=room?(live?1:0):live?see*q.ramp:0; q.o.solid=!room&&live&&q.ramp>=1?0:1;
       const st=q.g.canvas.style, op=(q.vis*Bt(0,1.2,born)*(1-veil)).toFixed(3); if(st.opacity!==op) st.opacity=op; st.visibility=q.vis>.003?"visible":"hidden"; if(!call){ q.g.kShown=0; continue; }
-      let m; if(mine) m={k:room?1:k,open:room?k:undefined,curve:q.v.curve(q.d),pos:camG.position.toArray(),q:camG.quaternion.toArray(),fov:camG.fov,focus:look.focus,ap:Z(q)}; else { const p=toB(snap(camera),q.o), D=p.pos.distanceTo(q.v.c); m={k:q.v.k(D),curve:q.v.curve(D),pos:p.pos.toArray(),q:p.q.toArray(),fov:p.fov,focus:D,ap:1}; }
-      v.copy(q.o.sun).applyQuaternion(dq.copy(q.o.rot).invert()); m.sun=[v.x,v.y,v.z]; if(!mine){ v.copy(q.o.centre).project(camera); const D=q.o.centre.distanceTo(camera.position), s=q.o.p.R*2.45/D/Math.tan(camera.fov*Math.PI/360)/2; m.rect=[v.x*.5+.5-s/a,v.y*.5+.5-s,2*s/a,2*s]; } m.steady=!mine||k>=1; if(room&&mine){ still2=zoom>=1?still2+1:0; if(still2>8&&!q.dirty) continue; q.dirty=false; } if(!mine&&!fly&&!play&&(q.skip=!q.skip)) continue; if(mine&&id==="contact"&&mode==="track") m.hot=badges.hot;
+      let m; if(mine) m={k:room?1:k,open:room?k:undefined,curve:q.v.curve(q.d),pos:camG.position.toArray(),q:camG.quaternion.toArray(),fov:camG.fov,focus:look.focus,ap:Z(q)}; if(mine&&room){ m.box=box; m.view=[view[2],view[3],box[0]-view[0],box[1]-view[1]]; } else { const p=toB(snap(camera),q.o), D=p.pos.distanceTo(q.v.c); m={k:q.v.k(D),curve:q.v.curve(D),pos:p.pos.toArray(),q:p.q.toArray(),fov:p.fov,focus:D,ap:1}; }
+      v.copy(q.o.sun).applyQuaternion(dq.copy(q.o.rot).invert()); m.sun=[v.x,v.y,v.z]; if(!mine){ v.copy(q.o.centre).project(camera); const D=q.o.centre.distanceTo(camera.position), s=q.o.p.R*2.45/D/Math.tan(camera.fov*Math.PI/360)/2; m.rect=[v.x*.5+.5-s/a,v.y*.5+.5-s,2*s/a,2*s]; } m.steady=!mine||k>=1&&(!room||asm>=1||asm<=0); if(room&&mine){ still2=zoom>=1?still2+1:0; if(still2>8&&!q.dirty) continue; q.dirty=false; } if(!mine&&!fly&&!play&&(q.skip=!q.skip)) continue; if(mine&&id==="contact"&&mode==="track") m.hot=badges.hot;
       if(mine&&mode==="visit"){ const K=visitor.st.keys, on2=(...c)=>c.some(e=>K.has(e))?1:0, sk=visitor.st.stick; m.input={ look:[visitor.dx,visitor.dy], move:[on2("KeyD","ArrowRight")-on2("KeyA","ArrowLeft")+sk[0],on2("KeyE","Space")-on2("KeyQ","KeyC"),on2("KeyS","ArrowDown")-on2("KeyW","ArrowUp")+sk[1]], fast:!!on2("ShiftLeft","ShiftRight"), zoom:visitor.zk, iris:visitor.ik, held:held.size>0, stir:visitor.stir||now()-lastMove<.1&&!!pointer, ptr:touch?null:pointer, away:!pointer&&!touch }; Object.assign(visitor,{dx:0,dy:0,zk:1,ik:1,stir:false}); }
       q.g.frame(m,dt); } }
   const Z=q=>q.k===undefined||q.k<1?1:zoom>0&&q.id==="chat"?Dt(1,.3,zoom):poseOf(q.v,x-DIVE,w/h,ease).ap;
@@ -219,16 +223,16 @@ async function start(){
   addEventListener("pointermove",e=>{ if(e.pointerType==="touch") return; touch=false; pointer=at(e); if(Math.abs(e.movementX)+Math.abs(e.movementY)>1) lastMove=now(); });
   document.documentElement.addEventListener("mouseleave",()=>{ pointer=null; lastMove=-9; });
   // a finger scrolls the track, with a little glide after it lets go
-  addEventListener("pointerdown",e=>{ dragged=false; if(e.pointerType!=="touch"||free2()||!e.isPrimary) return; touch=true; glide=0; swipe={id:e.pointerId,y:e.clientY,y0:e.clientY,x0:e.clientX,t:now(),v:0}; });
+  addEventListener("pointerdown",e=>{ dragged=false; if(chat.holds(e.target)) return; if(e.pointerType!=="touch"||free2()||!e.isPrimary) return; touch=true; glide=0; swipe={id:e.pointerId,y:e.clientY,y0:e.clientY,x0:e.clientX,t:now(),v:0}; });
   addEventListener("pointermove",e=>{ if(!swipe||e.pointerId!==swipe.id) return; if(Math.abs(e.clientY-swipe.y0)>10) dragged=true; if(!dragged) return; const dy=swipe.y-e.clientY, t=now(); swipe.v=Dt(swipe.v,dy/Math.max(.008,t-swipe.t),.4); swipe.y=e.clientY; swipe.t=t; scroll(dy*1.9,swipe.x0,swipe.y0); });
   for(const n of ["pointerup","pointercancel"]) addEventListener(n,e=>{ if(swipe&&e.pointerId===swipe.id){ if(world&&dragged&&!play) glide=Et(swipe.v*1.9/(2*page2()),-3,3); swipe=null; shut=false; } });
   canvas.addEventListener("pointerdown",e=>{ touch=e.pointerType==="touch"; if(!free2()) return; canvas.setPointerCapture(e.pointerId); held.set(e.pointerId,[e.clientX,e.clientY]); pinch=0; });
   canvas.addEventListener("pointermove",e=>{ const l=held.get(e.pointerId); if(!l||!free2()) return; const dx=e.clientX-l[0], dy=e.clientY-l[1]; held.set(e.pointerId,[e.clientX,e.clientY]);
     if(held.size===1){ const g=(mode==="wander"?camB:mode==="visit"?camG:camera).fov/50*.0042; ship().look(dx*g,dy*g); } else { const [p,r]=[...held.values()], d=Math.hypot(p[0]-r[0],p[1]-r[1]); if(pinch){ ship().zoom(pinch/d); readout(); } pinch=d; } });
   for(const n of ["pointerup","pointercancel"]) canvas.addEventListener(n,e=>{ held.delete(e.pointerId); pinch=0; });
-  addEventListener("wheel",e=>{ e.preventDefault(); const u=e.deltaMode===1?33:e.deltaMode===2?innerHeight:1, d=(e.deltaY||e.deltaX)*u; if(free2()){ lastKey=now(); const k=Math.exp(Et(d,-240,240)*.001); if(!e.shiftKey) ship().zoom(k); else if(mode==="roam") iris=Et(iris/k,.08,3.2); else ship().iris(1/k); readout(); return; }
+  addEventListener("wheel",e=>{ if(chat.holds(e.target)&&!e.ctrlKey) return; e.preventDefault(); const u=e.deltaMode===1?33:e.deltaMode===2?innerHeight:1, d=(e.deltaY||e.deltaX)*u; if(free2()){ lastKey=now(); const k=Math.exp(Et(d,-240,240)*.001); if(!e.shiftKey) ship().zoom(k); else if(mode==="roam") iris=Et(iris/k,.08,3.2); else ship().iris(1/k); readout(); return; }
     if(e.ctrlKey) return; if(shut&&now()-lastWheel>.28) shut=false; lastWheel=now(); scroll(Et(d,-400,400),e.clientX,e.clientY); },{passive:false});
-  addEventListener("keydown",e=>{ if(e.ctrlKey||e.metaKey||e.altKey) return; if(e.code==="Escape") return made?chat.closePane():free2()?roam(false):leave(); const btn=/^(A|BUTTON)$/.test(e.target.tagName);
+  addEventListener("keydown",e=>{ if(e.ctrlKey||e.metaKey||e.altKey) return; if(e.code==="Escape") return made?chat.shutFile():free2()?roam(false):leave(); const btn=/^(A|BUTTON)$/.test(e.target.tagName); if(chat.holds(e.target)) return;
     if(free2()){ if(btn&&e.code==="Space") return; if(/^(Arrow|Space|Key[WASDQEC]|Shift)/.test(e.code)){ ship().st.keys.add(e.code); e.preventDefault(); } return; }
     const step={ArrowDown:.3,ArrowRight:.3,PageDown:.7,Space:.7,ArrowUp:-.3,ArrowLeft:-.3,PageUp:-.7}[e.code]; if(!step||btn&&e.code==="Space") return; e.preventDefault(); const r=(btn&&e.target.closest("#planets")?e.target:pads[0]).getBoundingClientRect(); scroll(step*2*page2(),r.x+r.width/2,r.y+r.height/2); });
   addEventListener("keyup",e=>{ free.st.keys.delete(e.code); B.roam.st.keys.delete(e.code); visitor.st.keys.delete(e.code); }); addEventListener("blur",()=>{ free.st.keys.clear(); B.roam.st.keys.clear(); visitor.st.keys.clear(); });
@@ -238,16 +242,18 @@ async function start(){
   for(const n of ["pointerup","pointercancel"]) pad.addEventListener(n,()=>{ pid=null; free.st.stick=[0,0]; B.roam.st.stick=[0,0]; visitor.st.stick=[0,0]; nub.style.transform=""; });
 
   // --- draw loop; the picture size follows the speed of the machine
-  let last=0,sum=0,cnt=0,warm=0;
+  let last=0, warm=0;
   const tick=t=>{ requestAnimationFrame(tick); const real=(t-last)/1e3, dt=Math.min(real,.08); last=t; T+=dt; if(refit){ refit=false; resize(); guests.chat.dirty=true; still2=0; } frame(dt); warm+=dt;
-    if(warm>1.5&&real<.4){ sum+=real; cnt++; } if(cnt>=40){ const m=sum/cnt; sum=cnt=0; if(fly||play) return; if(m>1/40&&quality>.5){ quality*=.84; refit=true; } else if(m<1/57&&quality<1){ quality=Math.min(1,quality*1.08); refit=true; } } };
+    if(warm>1.5&&pace.frame(real,!fly&&!play&&!guests[world])) refit=true; };
   const jump=(id,X)=>{ world=id; x=xt=X; play=fly=null; mode="track"; air=0; dress(); };
-  if(window.__still){ warmed=true; window.__still({ gl, fly:()=>fly, step(dt,n=1){ for(let i=0;i<n;i++){ T+=dt; frame(dt); } return [world,+x.toFixed(2),+s.toFixed(2),fly?.t]; }, fall, GAS, knobs, jump(id,X){ born=9; for(const q of Object.values(guests)) q.ramp=1; T=Math.max(T,20); jump(id,X); }, DIVE, LEN, xOf, guests, chat, uni, T:()=>T, go, leave, roam, scroll, get info(){ return {mode,air}; } }); $("loader").remove(); return; }
+  if(window.__still){ warmed=true; window.__still({ gl, fly:()=>fly, step(dt,n=1){ for(let i=0;i<n;i++){ T+=dt; frame(dt); } return [world,+x.toFixed(2),+s.toFixed(2),fly?.t]; }, fall, GAS, detail, jump(id,X){ born=9; asm=id==="chat"?1:0; if(!asm) chat.assemble(0); for(const q of Object.values(guests)) q.ramp=1; T=Math.max(T,20); jump(id,X); }, DIVE, LEN, xOf, guests, chat, uni, T:()=>T, go, leave, roam, scroll, get asm(){ return asm; }, get info(){ return {mode,air}; } }); $("loader").remove(); return; }
+  // the star of the opening flies to where it hangs in the sky
+  const opened=()=>{ const L=$("loader"), i=L.firstElementChild; if(!world){ const [sx,sy,sz]=Uni.a<.95?STAR.tall:STAR.wide; Object.assign(i.style,{left:(sx*.5+.5)*100+"%",top:(.5-sy*.5)*100+"%",width:sz*180+"vh"}); } L.classList.add("gone"); setTimeout(()=>L.remove(),1300); };
   // draw both worlds once behind the loader, so nothing has to be compiled in flight
-  const id=location.hash.slice(1), i=CHAPTERS.findIndex(c=>c.id===id); jump("open-source",LEN["open-source"]); shown=[1,1]; frame(.01); jump("open-source",DIVE*.55); shown=[1,1]; frame(.01); jump(null,0); frame(.01); shown=[0,0]; await load(.98);
-  await (guests[id]?guests[id].g.load():Promise.race([Promise.all([guests.research.g.load(),guests.contact.g.load()]),new Promise(r=>setTimeout(r,3500))])); // both turn and move from the first picture on, if the machine is quick enough
+  const id=location.hash.slice(1), i=CHAPTERS.findIndex(c=>c.id===id); jump("open-source",LEN["open-source"]); shown=[1,1]; frame(.01); jump("open-source",DIVE*.55); shown=[1,1]; frame(.01); jump(null,0); frame(.01); shown=[0,0]; await nap();
+  await (guests[id]?guests[id].g.load():Promise.race([Promise.all([guests.research.g.load(),guests.contact.g.load()]),new Promise(r=>setTimeout(r,1200))])); // both turn and move from the first picture on, if the machine is quick enough
   if(guests[id]&&can(id)) jump(id,DIVE); else if(id==="open-source"||id===MODEL.id) jump("open-source",id==="open-source"?DIVE:LEN["open-source"]); else if(i>=0&&i<N-1) jump("about",xOf(i)); else jump(null,0);
-  frame(.016); born=0; await load(1); $("loader").classList.add("gone"); warmed=true; requestAnimationFrame(t=>{ last=t; tick(t); });
+  frame(.016); born=0; await nap(); opened();  warmed=true; requestAnimationFrame(t=>{ last=t; tick(t); });
   if(id==="chat") chat.boot(); Promise.allSettled([guests.research.g.load(),guests.contact.g.load()]).then(()=>setTimeout(()=>guests.chat.g.load(),600));
 }
 start().catch(e=>{ console.error(e); document.body.classList.add("plain"); });

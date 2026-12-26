@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; connect-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; frame-src 'self'; media-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>WVY World</title>
 <meta name="description" content="WVY World builds small AI models for 3D art, animation and games.">
 <link rel="canonical" href="https://wvyworld.com/">
@@ -11,8 +12,13 @@
 <meta property="og:image" content="https://wvyworld.com/img/share.jpg">
 <meta property="og:url" content="https://wvyworld.com/">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="img/star.png">
+<link rel="icon" href="img/icon.png">
+<link rel="apple-touch-icon" href="img/icon.png">
+<meta name="theme-color" content="#1c0f33">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/buttons.css">
+<link rel="stylesheet" href="css/chat.css">
 <link rel="modulepreload" href="vendor/three.module.min.js">
 <link rel="modulepreload" href="src/worlds/about-island.js">
 <link rel="modulepreload" href="src/worlds/open-source-tree.js">
@@ -23,24 +29,25 @@
 <nav id="rail" aria-label="Chapters"></nav>
 <nav id="planets" aria-label="Pages"></nav>
 <a id="card" target="_blank" rel="noopener"></a>
-<section id="chat" aria-label="Chat with WVY" hidden inert>
-<canvas id="yarn" aria-hidden="true"></canvas>
-<div id="log"></div><div id="chips"></div>
-<button id="fresh" class="ghost" hidden>New chat</button>
-<textarea id="say" rows="1" maxlength="600" aria-label="Message WVY" enterkeyhint="send" autocomplete="off" spellcheck="false"></textarea>
-<button id="send" class="ghost" aria-label="Send"></button>
-<p id="heard" role="status"></p>
+<section id="chat" class="empty" aria-label="Chat with WVY" hidden inert>
+<div class="walls" aria-hidden="true"></div>
+<aside><header><button class="collapse" title="Hide sidebar" aria-label="Hide sidebar"></button><strong>WVY</strong></header><button class="fresh">New chat</button><button class="find">Search chats</button><input class="filter" placeholder="Search chats" aria-label="Search chats" hidden><p class="label">Recents</p><div class="history"></div><footer><img src="img/icon.png" alt="" width="26" height="26">WVY</footer></aside>
+<div class="main"><header><button class="expand" title="Show sidebar" aria-label="Show sidebar" hidden></button><span class="title">New chat</span><button class="voice right" title="Read answers out loud" aria-label="Read answers out loud" aria-pressed="false"></button><button class="plus" title="New chat" aria-label="New chat"></button></header>
+<div class="feed"><div class="thread"></div></div>
+<div class="compose"><div class="page"><div class="ink" aria-hidden="true"></div></div><canvas class="hill" aria-hidden="true"></canvas><textarea rows="1" maxlength="600" aria-label="Message WVY" enterkeyhint="send" autocomplete="off" spellcheck="false"></textarea><span class="clock" hidden></span><div class="keys"><button class="mic" aria-label="Talk"></button><button class="send" aria-label="Send" disabled></button></div></div>
+<small class="status" role="status"></small></div>
+<div class="pane"><div class="tools"><header><span class="filename"></span><button class="shut right" title="Close" aria-label="Close"></button></header><nav><button class="see active">Preview</button><button class="code">Code</button><button class="replay right" title="Replay" aria-label="Replay"></button><a class="save" title="Download HTML">Download</a></nav></div><pre hidden></pre></div>
+<div class="stage"></div>
+<p class="heard" role="log" aria-live="polite"></p>
 </section>
-<canvas id="yarnbuttons" aria-hidden="true"></canvas>
-<nav id="links" aria-label="Contact" hidden></nav>
-<section id="made" aria-label="Your world" hidden><div id="madebox"></div><div id="madebar"><button id="keep">Download</button><button id="madeshut">Close</button></div></section>
 
-<div id="land"><button id="up">Back to space</button><button id="next">See WVY-23M</button><button id="wander">Explore freely</button></div>
-<button id="back">Done exploring</button>
+<nav id="links" aria-label="Contact" hidden></nav>
+<div id="land"><button id="up" class="knit" data-knit="back-to-space">Back to space</button><button id="next" class="knit" data-knit="see-wvy-23m">See WVY-23M</button><button id="wander" class="knit" data-knit="explore-freely">Explore freely</button></div>
+<button id="back" class="knit" data-knit="done-exploring">Done exploring</button>
 <div id="hint"><span class="d">Drag to look, WASD to fly, Q and E for down and up, scroll to zoom, Shift and scroll for aperture. Rest for 3 seconds and it films itself.</span><span class="m">Drag to look, stick to fly, pinch to zoom</span></div>
 <div id="lens" aria-hidden="true"></div>
 <div id="stick" aria-hidden="true"><div id="nub"></div></div>
-<div id="loader"><div id="loadmsg">Stitching the universe</div><div class="track"><div id="fill"></div></div></div>
+<div id="loader"><img src="img/logo.webp" alt="WVY World" width="260" height="260" fetchpriority="high"></div>
 <script type="module" src="src/main.js"></script>
 <noscript><style>#loader{display:none}</style><h1>WVY World</h1><p>We build small models for 3D art, animation and games.</p></noscript>
 </body>
