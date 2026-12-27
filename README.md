@@ -16,7 +16,7 @@ A choice at the door: one seamless 3D universe, or just the chat. No build step:
 | `src/chat/` | Chat window, the animated prompt bar, voice, the model picker, `actions.js` (the buttons under an answer and the temperature), and one runner per model (`model*.js` for WVY-23M, `superwvy*.js` for SuperWVY) |
 | `css/` | `site.css` the page, `chat.css` the chat window, `buttons.css` the old knitted buttons, not in use |
 | `tools/` | `knit-buttons.html` knits new button pictures. Not used by the site itself |
-| `models/` | Weights and tokenizer of each model in the chat. `superwvy-56b-zero-1m/model.bin` is the gzip pack from inside `SuperWVY Chat.html` in the model's own repo |
+| `models/` | Weights and tokenizer of each model in the chat. `superwvy-103b-zero-1.6m/model.bin` and `superwvy-56b-zero-1m/model.bin` are gzip packs, the second one from inside `SuperWVY Chat.html` in the model's own repo |
 | `img/` | Star logo, knitted buttons, and the planet pictures shown while a world loads. |
 | `vendor/` | three.js |
 

@@ -1,11 +1,11 @@
-// SuperWVY-56B-Zero-1M thinking in its own thread. It speaks the same messages as model-worker.js, so the chat window can use either.
+// SuperWVY thinking in its own thread. ?m= in the worker's address says which one, a folder name in models/. It speaks the same messages as model-worker.js, so the chat window can use either.
 // model.bin is gzip: three lengths, then config, tokenizer and a spare part as JSON, then the weights as safetensors on an 8 byte step.
 importScripts('superwvy.js');
 let model=null, tok=null, stop=0, seen='';
 const rest=()=>new Promise(r=>{ const c=new MessageChannel; c.port1.onmessage=r; c.port2.postMessage(0); });
 // a line that starts with one space is how it writes a new line, except inside a film
 const tidy=s=>s.split(/(`{3}html\n[\s\S]*?(?:\n`{3}|$))/).map((p,i)=>i%2?p:p.replace(/\n (?=\S)/g,'\n')).join('').replace(/^\s+/,'');
-async function load(){ const r=await fetch('../../models/superwvy-56b-zero-1m/model.bin'); if(!r.ok) throw new Error('model.bin did not load');
+async function load(){ const r=await fetch('../../models/'+(new URL(location).searchParams.get('m')||'superwvy-56b-zero-1m')+'/model.bin'); if(!r.ok) throw new Error('model.bin did not load');
   const raw=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), h=new DataView(raw), [nc,nt,nx]=[0,4,8].map(i=>h.getUint32(i,true)), json=(at,n)=>JSON.parse(new TextDecoder().decode(new Uint8Array(raw,at,n))), end=12+nc+nt+nx;
   tok=new Tokenizer(json(12+nc,nt)); model=new Model(raw.slice(end+(8-end%8)%8),json(12,nc)); postMessage({ready:true}); }
 async function answer({id,turns,temp=1}){ const t0=performance.now(), check=()=>{ if(stop===id) throw new Error('stopped'); }, q=turns.at(-1).q;

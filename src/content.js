@@ -79,6 +79,9 @@ export const CONTACT = { id:"contact", title:"Contact", line:"Find WVY World on 
    hello and ideas: what an empty chat says, and the patches people can tap before they type.
    film: about how many characters a finished scene has, for the progress line.   worker: the file in src/chat that runs it. */
 export const CHAT = { id:"chat", title:"Chat", ask:"Message WVY", models:[
+  { id:"superwvy-103b-zero-1.6m", name:"SuperWVY-103B-Zero-1.6M", line:"People, the car, whole scenes", worker:"superwvy-worker.js?m=superwvy-103b-zero-1.6m", film:207000, heat:{ start:1, max:2 },
+    hello:"What's good. I'm SuperWVY. Tell me who's in it, where they at and what it's made of, and I'll build the scene.",
+    ideas:["Make a rapper in a red puffer next to a jade car in tokyo at night","Make a chrome car in the desert at sunset","What can you make?"] },
   { id:"superwvy-56b-zero-1m", name:"SuperWVY-56B-Zero-1M", line:"Films, stories and lessons", worker:"superwvy-worker.js", film:48500, heat:{ start:1, max:2 }, // temperature: where the slider starts and ends
     hello:"Sup! I'm SuperWVY. I make 3D films, tell stories and teach.",
     ideas:["Make a jade fox in the snow at night","Tell me a story about a lonely robot","What can you make?"] },
