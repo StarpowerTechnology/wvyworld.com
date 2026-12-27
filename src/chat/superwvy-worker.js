@@ -8,13 +8,13 @@ const tidy=s=>s.split(/(`{3}html\n[\s\S]*?(?:\n`{3}|$))/).map((p,i)=>i%2?p:p.rep
 async function load(){ const r=await fetch('../../models/superwvy-56b-zero-1m/model.bin'); if(!r.ok) throw new Error('model.bin did not load');
   const raw=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), h=new DataView(raw), [nc,nt,nx]=[0,4,8].map(i=>h.getUint32(i,true)), json=(at,n)=>JSON.parse(new TextDecoder().decode(new Uint8Array(raw,at,n))), end=12+nc+nt+nx;
   tok=new Tokenizer(json(12+nc,nt)); model=new Model(raw.slice(end+(8-end%8)%8),json(12,nc)); postMessage({ready:true}); }
-async function answer({id,turns}){ const t0=performance.now(), check=()=>{ if(stop===id) throw new Error('stopped'); }, q=turns.at(-1).q;
+async function answer({id,turns,temp=1}){ const t0=performance.now(), check=()=>{ if(stop===id) throw new Error('stopped'); }, q=turns.at(-1).q;
   // it remembers its own answers as the exact tokens it wrote, so answers by another model are left out
   const past=turns.slice(0,-1).filter(t=>t.t).map(({q,t})=>({q,t})), key=JSON.stringify(past);
   if(seen!==key){ seen=''; model.reset(); model.forward(0,false); let n=0; for(const p of past){ model.forward(1,false); for(const t of tok.encode(p.q)) model.forward(t,false); model.forward(2,false); for(let i=0;i<p.t.length;i++){ model.forward(p.t.charCodeAt(i),false); if(++n%600===0){ await rest(); check(); } } model.forward(3,false); } }
   seen=''; model.forward(1,false); for(const t of tok.encode(q)) model.forward(t,false);
   let y=model.forward(2), ids='', text='', tick=performance.now(); const cfg=model.cfg;
-  for(let n=0;n<cfg.max_new_tokens&&model.n<cfg.max_position_embeddings;n++){ const t=model.sample(y,Math.random); if(t===cfg.eos_token_id) break; ids+=String.fromCharCode(t); text+=tok.text[t];
+  for(let n=0;n<cfg.max_new_tokens&&model.n<cfg.max_position_embeddings;n++){ const t=model.sample(y,Math.random,temp); if(t===cfg.eos_token_id) break; ids+=String.fromCharCode(t); text+=tok.text[t];
     if(performance.now()-tick>60){ postMessage({id,text:tidy(text)}); await rest(); check(); tick=performance.now(); } y=model.forward(t); }
   model.forward(3,false); seen=JSON.stringify([...past,{q,t:ids}]); postMessage({id,done:true,text:tidy(text).trim(),t:ids,n:ids.length,ms:performance.now()-t0}); }
 onmessage=async e=>{ const m=e.data; try{ if(m.load) return await load(); if(m.stop){ stop=m.stop; return; } if(m.turns) await answer(m); }catch(err){ postMessage({id:m.id,error:String(err&&err.message||err)}); } };

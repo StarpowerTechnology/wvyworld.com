@@ -40,5 +40,10 @@ class Model{
    const O=l.out;for(const u of hit){const a=A[u]+l.bias[u];A[u]=0;if(a>this.cfg.activation_floor)for(let e=O.p[u];e<O.p[u+1];e++)this.put(O.i[e],O.w[e]*a)}})
   if(!want)return null;const U=this.U,y=this.y||(this.y=new Float64Array(this.V)),hot=this.hot||(this.hot=[]);for(const i of hot)y[i]=0;hot.length=0;for(const j of live){const v=x[j];if(v)for(let e=U.p[j];e<U.p[j+1];e++){const i=U.i[e];if(y[i]===0)hot.push(i);y[i]+=U.w[e]*v||1e-300}}return y}
  // softmax, then one draw. tokens with no score at all share zero
- sample(y,rnd){let m=0;for(const i of this.hot)if(y[i]>m)m=y[i];let Z=(this.V-this.hot.length)*Math.exp(-m);for(const i of this.hot)Z+=Math.exp(y[i]-m);let r=rnd()*Z;for(const i of this.hot){r-=Math.exp(y[i]-m);if(r<=0)return i}return this.hot[0]}
+ // temperature: its choices are mostly exact ties far above everything else, so dividing the scores by it would change nothing.
+ // below 1 the draw leans to the first of the tied words (0 always takes it), above 1 the runners-up catch up, 8 times flatter at 2. more than that and it wanders off the question
+ sample(y,rnd,temp=1){let m=0;for(const i of this.hot)if(y[i]>m)m=y[i]
+  if(temp<1){const c=this.hot.filter(i=>y[i]>m-40).sort((a,b)=>y[b]-y[a]||a-b);if(temp<=0)return c[0];const w=c.map((i,n)=>Math.exp((y[i]-m)/temp-n*(1/temp-1)/2));let r=rnd()*w.reduce((a,b)=>a+b,0);for(let n=0;n<c.length;n++){r-=w[n];if(r<=0)return c[n]}return c[0]}
+  if(temp>1){const k=8**(1-temp),w=this.hot.map(i=>Math.exp((y[i]-m)*k));let r=rnd()*w.reduce((a,b)=>a+b,0);for(let n=0;n<w.length;n++){r-=w[n];if(r<=0)return this.hot[n]}return this.hot[0]}
+  let Z=(this.V-this.hot.length)*Math.exp(-m);for(const i of this.hot)Z+=Math.exp(y[i]-m);let r=rnd()*Z;for(const i of this.hot){r-=Math.exp(y[i]-m);if(r<=0)return i}return this.hot[0]}
 }

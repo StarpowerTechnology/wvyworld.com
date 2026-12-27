@@ -130,7 +130,7 @@
         }
       }
     }
-    step(id, wantLogits = true) {
+    step(id, wantLogits = true, temp = 0) {
       const { d_model: d, n_heads: h, n_layers, ffn_dim: f, vocab_size: V, norm_eps: eps } = this.cfg, w = this.w, p = this.n, hd = d / h
       const x = w['embed.weight'].slice(id * d, id * d + d), t = new Float32Array(d), q = new Float32Array(d), k = new Float32Array(d), v = new Float32Array(d)
       const att = new Float32Array(d), g = new Float32Array(f), u = new Float32Array(f), sc = new Float32Array(p + 1), scale = 1 / Math.sqrt(hd)
@@ -172,26 +172,40 @@
       rms(x, w['norm.weight'], t, d, eps)
       const E = w['embed.weight']
       let best = -Infinity, arg = 0
+      const y = temp > 0 ? new Float32Array(V) : null
       for (let r = 0; r < V; r++) {
         let s = 0
         const o = r * d
         for (let i = 0; i < d; i++) s += E[o + i] * t[i]
+        if (temp > 0) y[r] = s
         if (s > best) { best = s; arg = r }
       }
-      return arg
+      return temp > 0 ? this.draw(y, best, temp) : arg
     }
-    async generate(ids, onToken, maxNew = 1000) {
+    // temperature: 0 takes the best token, higher lets the next best ones in. Only the most likely 95% can be drawn, so code stays code
+    draw(y, best, temp) {
+      const c = []
+      let z = 0
+      for (let i = 0; i < y.length; i++) { const p = Math.exp((y[i] - best) / temp); if (p > 1e-5) { c.push([i, p]); z += p } }
+      c.sort((a, b) => b[1] - a[1])
+      let n = 0, sum = 0
+      while (n < c.length && sum < z * 0.95) sum += c[n++][1]
+      let r = Math.random() * sum
+      for (let i = 0; i < n; i++) if ((r -= c[i][1]) <= 0) return c[i][0]
+      return c[0][0]
+    }
+    async generate(ids, onToken, maxNew = 1000, temp = 0) {
       this.reset()
       let next = -1
       for (let i = 0; i < ids.length; i++) {
-        next = this.step(ids[i], i === ids.length - 1)
+        next = this.step(ids[i], i === ids.length - 1, temp)
         if (i % 32 === 31) await new Promise(r => setTimeout(r, 0))
       }
       const out = [], end = this.tok.special['<|end|>']
       while (out.length < maxNew && next !== end && this.n < this.cfg.max_seq_len) {
         out.push(next)
         if (onToken && out.length % 4 === 0) { onToken(out); await new Promise(r => setTimeout(r, 0)) }
-        next = this.step(next)
+        next = this.step(next, true, temp)
       }
       return this.tok.decode(out)
     }

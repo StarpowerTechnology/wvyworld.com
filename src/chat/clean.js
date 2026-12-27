@@ -2,7 +2,8 @@
 // and the same saved chats as the Chat planet, so a talk started in one is there in the other.
 import { CHAT } from "../content.js";
 import { makeInkBar } from "./ink-bar.js";
-import { makeEar, canListen } from "./voice.js";
+import { makeEar, canListen, mute } from "./voice.js";
+import { actions, makeHeat } from "./actions.js";
 const $=s=>document.querySelector(s), KEY="wvy-threads-v2", PICK="wvy-model-2";
 const side=$("aside"), pane=$("section"), stage=$("#stage"), code=$("section pre"), field=$("textarea"), thread=$("#thread"), feed=$("#feed"), filter=$("#filter"), status=$("#status"), send=$("#send"), which=$("#which"), menu=$("#models");
 const svg=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`, PANEL="M3 4h18v16H3z M9 4v16", PLUS="M12 4v16M4 12h16";
@@ -10,11 +11,12 @@ for(const [id,d] of Object.entries({ collapse:PANEL, expand:PANEL, fresh:PLUS, p
 const el=(p,t,s="",c="")=>{ const e=document.createElement(t); e.textContent=s; if(c) e.className=c; p.append(e); return e; };
 const narrow=()=>innerWidth<=950, touch=matchMedia("(pointer:coarse)").matches;
 
-// --- saved chats: { turns:[{ q: question, a: answer, t: the answer as tokens, by: model id }] }
+// --- saved chats: { turns:[{ q: question, a: answer, t: the answer as tokens, by: model id, all: every try at the last answer, n: the one on show }] }
 let chats=[], chat={turns:[]};
 try{ chats=(JSON.parse(localStorage.getItem(KEY))||[]).filter(c=>Array.isArray(c?.turns)&&c.turns.length&&c.turns.every(t=>typeof t?.q==="string")).slice(0,40); }catch{}
 function store(){ // when the browser's storage is full, the newest chats are the ones that stay
-  const all=chats.slice(0,40).map(c=>({turns:c.turns.map(({q,a,t,by})=>({q,a:a??null,t,by}))}));
+  const all=chats.slice(0,40).map(c=>({turns:c.turns.map(({q,a,t,by,all,n})=>({q,a:a??null,t,by,all,n}))}));
+  try{ return localStorage.setItem(KEY,JSON.stringify(all)); }catch{ for(const c of all) for(const t of c.turns){ delete t.all; delete t.n; } } // the earlier tries are the first to go
   for(let n=all.length;n>0;n>>=1) try{ localStorage.setItem(KEY,JSON.stringify(all.slice(0,n))); if(n<all.length) status.textContent="Storage is full, so only your newest chats are kept"; return; }catch{}
   status.textContent="Storage is full, so this chat lasts until you close the page"; }
 
@@ -25,13 +27,13 @@ function list(){ const box=$("#history"), q=filter.value.toLowerCase(); box.repl
   for(const c of chats){ if(q&&!c.turns.some(t=>t.q.toLowerCase().includes(q))) continue; const b=el(box,"button",c.turns[0].q); b.classList.toggle("active",c===chat); b.onclick=()=>select(c); } }
 $("#find").onclick=()=>{ filter.hidden=!filter.hidden; filter.value=""; list(); if(!filter.hidden) filter.focus(); }; filter.oninput=list;
 $("#fresh").onclick=$("#plus").onclick=()=>select({turns:[]});
-function select(c){ halt(); ear.stop(); closePane(); chat=c; field.value=""; resize(); if(narrow()) sidebar(false); draw(); if(!touch) field.focus(); }
+function select(c){ halt(); ear.stop(); mute(); if(ready) status.textContent=""; closePane(); chat=c; field.value=""; resize(); if(narrow()) sidebar(false); draw(); if(!touch) field.focus(); }
 
 // --- the talk. An answer is words, and sometimes one ```html film, which becomes a card
 const FILM=/^([\s\S]*?)`{3}html\n([\s\S]*?)\n`{3}([\s\S]*)$/;
 function parts(a){ const s=String(a??""), m=s.match(FILM); if(m) return { text:[m[1].trim(),m[3].trim()].filter(Boolean).join("\n"), src:m[2], name:(m[2].match(/<title>([^<]+)<\/title>/i)?.[1]||"WVY scene").trim().replace(/[^\w-]+/g,"-")+".html" };
   const cut=s.search(/`{3}html|`{3}h?t?m?$/); return cut<0?{text:s.trim()}:{text:s.slice(0,cut).trim(),part:s.length-cut}; }
-function answer(t){ const a=t.el; if(!a) return; const p=parts(t.a??t.now), going=t.a==null&&!t.err;
+function answer(t){ const a=t.el; if(!a) return; a.querySelector(".acts")?.remove(); const p=parts(t.a??t.now), going=t.a==null&&!t.err;
   const body=a.querySelector(".text")||el(a,"div","","text"); if(body.dataset.t!==p.text){ body.dataset.t=p.text; body.replaceChildren(); p.text.split(/`{3}\w*\n([\s\S]*?)(?:\n`{3}|$)/).forEach((s,i)=>i%2?el(body,"pre",s):s&&body.append(s.replace(/^\n+|\n+$/g,""))); }
   a.classList.toggle("wait",t===busy&&!p.text&&!p.part);
   let card=a.querySelector(".file"); if(!p.src&&!t.err&&!(p.part&&going)){ card?.remove(); return; }
@@ -39,14 +41,16 @@ function answer(t){ const a=t.el; if(!a) return; const p=parts(t.a??t.now), goin
   const film=(CHAT.models.find(m=>m.id===t.by)||CHAT.models[0]).film, k=Math.min(99,Math.max(1,Math.round((p.part||0)/film*100)))+"%", open=p.src||t.err;
   card.style.setProperty("--k",open?"0%":k); card.disabled=!open; card.querySelector("b").textContent=t.err||(p.src?p.name:"Building your world"); card.querySelector("small").textContent=t.err?"Tap to try again":p.src?"HTML · Open preview":k;
   card.onclick=()=>{ if(!t.err) openPane(p.name,p.src); else if(!busy) ask(t); }; }
+function reply(t){ answer(t); if(t===busy||t.err||!t.el) return; const p=parts(t.a); // the buttons come once the answer is finished
+  t.el.append(actions({ text:p.text, src:p.src, last:t===chat.turns.at(-1), tries:t.all?.length, n:t.n, onAgain:()=>again(t), onTry:n=>{ mute(); show(t,n); reply(t); store(); }, note:s=>status.textContent=s })); }
 function draw(){ thread.replaceChildren(); $("#title").textContent=chat.turns[0]?.q||"New chat";
   if(!chat.turns.length){ const h=el(thread,"div","","hello"); el(h,"p",pick.hello); const i=el(h,"div","","ideas"); for(const s of pick.ideas){ const b=el(i,"button",s); b.type="button"; b.onclick=()=>say(s); } }
-  for(const t of chat.turns){ el(thread,"article",t.q,"me"); t.el=el(thread,"article"); answer(t); } list(); feed.scrollTop=feed.scrollHeight; }
+  for(const t of chat.turns){ el(thread,"article",t.q,"me"); t.el=el(thread,"article"); reply(t); } list(); feed.scrollTop=feed.scrollHeight; }
 
 // --- the model, thinking in its own thread. It is fetched when somebody starts to type, not before
 let pick=CHAT.models[0], mind=null, mindOf="", ready=false, busy=null, jobs=0;
 try{ pick=CHAT.models.find(m=>m.id===localStorage.getItem(PICK))||pick; }catch{}
-function failed(why){ console.error(why); mind?.terminate(); mind=null; mindOf=""; ready=false; status.textContent=""; if(busy){ busy.err=pick.name+" could not load"; const t=busy; busy=null; answer(t); buttons(); } else status.textContent=pick.name+" could not load"; }
+function failed(why){ console.error(why); mind?.terminate(); mind=null; mindOf=""; ready=false; status.textContent=""; if(busy){ busy.err=pick.name+" could not load"; const t=busy; busy=null; const back=settle(t); reply(t); buttons(); if(back) status.textContent=back; } else status.textContent=pick.name+" could not load"; }
 function boot(){ if(mind&&mindOf===pick.id) return; mind?.terminate(); ready=false; mindOf=pick.id; status.textContent="Loading "+pick.name;
   const w=mind=new Worker(new URL("./"+pick.worker,import.meta.url)); w.onerror=e=>{ if(w===mind) failed(e.message); };
   w.onmessage=({data:m})=>{ if(w!==mind) return;
@@ -55,14 +59,20 @@ function boot(){ if(mind&&mindOf===pick.id) return; mind?.terminate(); ready=fal
     if(m.error&&m.id===undefined) return failed(m.error);
     const t=busy; if(!t||m.id!==t.id) return;
     if(m.error==="stopped") t.a=parts(t.now).text||"Stopped."; else if(m.error){ t.err="That one tangled"; console.error(m.error); } else if(m.done){ t.a=m.text; t.t=m.t; } else t.now=m.text;
-    if(m.error||m.done) busy=null;
-    const near=feed.scrollHeight-feed.scrollTop-feed.clientHeight<140; answer(t); if(near) feed.scrollTop=feed.scrollHeight;
-    if(!busy){ store(); buttons(); $("#heard").textContent=parts(t.a).text||t.err||""; } };
+    let back=""; if(m.error||m.done){ busy=null; back=settle(t); }
+    const near=feed.scrollHeight-feed.scrollTop-feed.clientHeight<140; reply(t); if(near) feed.scrollTop=feed.scrollHeight;
+    if(!busy){ store(); if(back) status.textContent=back; buttons(); $("#heard").textContent=parts(t.a).text||t.err||""; } };
   w.postMessage({load:true}); }
-function post(t){ t.id=++jobs; mind.postMessage({ id:t.id, turns:chat.turns.slice(0,chat.turns.indexOf(t)+1).map(({q,a,t})=>({q,a:a??null,t})) }); }
-function ask(t){ delete t.err; delete t.t; Object.assign(t,{now:"",a:null,by:pick.id}); busy=t; answer(t); buttons(); boot(); if(ready) post(t); }
-function halt(){ if(!busy) return; const t=busy; busy=null; if(ready) mind.postMessage({stop:t.id}); t.a=parts(t.now).text||"Stopped."; answer(t); store(); buttons(); }
-function say(text){ text=text.trim().slice(0,600); if(!text||busy) return; ear.stop(); bar.send(); const t={q:text,a:null}; chat.turns.push(t); chats=[chat,...chats.filter(c=>c!==chat)]; field.value=""; resize(); busy=t; draw(); ask(t); store(); }
+function post(t){ t.id=++jobs; mind.postMessage({ id:t.id, temp:heat.value, turns:chat.turns.slice(0,chat.turns.indexOf(t)+1).map(({q,a,t})=>({q,a:a??null,t})) }); }
+function ask(t){ mute(); if(ready) status.textContent=""; delete t.err; delete t.t; Object.assign(t,{now:"",a:null,by:pick.id}); busy=t; answer(t); buttons(); boot(); if(ready) post(t); }
+function halt(){ if(!busy) return; const t=busy; busy=null; if(ready) mind.postMessage({stop:t.id}); t.a=parts(t.now).text||"Stopped."; settle(t); reply(t); store(); buttons(); }
+// trying again keeps the answers that came before, so a good one is never lost
+function show(t,n){ const {a,t:k,by}=t.all[n]; Object.assign(t,{a,t:k,by,n}); }
+function again(t){ if(busy) return; if(t.a!=null&&!t.all) Object.assign(t,{all:[{a:t.a,t:t.t,by:t.by}],n:0}); ask(t); }
+function settle(t){ if(!t.all) return ""; const same=t.all.findIndex(v=>v.a===t.a), why=t.err;
+  if(why||t.a==="Stopped."||same>=0){ delete t.err; show(t,same<0?t.n:same); return why?why+", so your last answer is back":same<0?"":heat.value?"Same answer again. Try asking another way":"Same answer again, because the temperature is 0"; }
+  t.all.push({a:t.a,t:t.t,by:t.by}); if(t.all.length>5) t.all.shift(); t.n=t.all.length-1; return ""; }
+function say(text){ text=text.trim().slice(0,600); if(!text||busy) return; ear.stop(); bar.send(); const t={q:text,a:null}, was=chat.turns.at(-1); if(was){ delete was.all; delete was.n; } chat.turns.push(t); chats=[chat,...chats.filter(c=>c!==chat)]; field.value=""; resize(); busy=t; draw(); ask(t); store(); }
 
 // --- prompt bar. Letters fly up out of a pile of symbols (ink-bar.js). The pile only shows while somebody types or talks
 const box=$(".compose"), bar=makeInkBar(box,field,{tucked:true}), mic=$("#mic"), clock=$("#clock"); let sink=0, before="", ticking=0;
@@ -83,11 +93,13 @@ let low=true; feed.addEventListener("scroll",()=>{ low=feed.scrollHeight-feed.sc
 // --- model picker
 which.innerHTML="<span></span>"+svg("M6 15l6-6 6 6");
 const rows=CHAT.models.map(m=>{ const b=el(menu,"button"); b.type="button"; b.setAttribute("role","menuitemradio"); b.innerHTML="<span><b></b><small></small></span>"+svg("M5 12.5l4.5 4.5L19 7.5"); b.querySelector("b").textContent=m.name; b.querySelector("small").textContent=m.line; b.onclick=()=>choose(m); return b; });
-function picker(on,back){ menu.hidden=!on; which.setAttribute("aria-expanded",on); if(on) rows[CHAT.models.indexOf(pick)].focus(); else if(back) which.focus(); }
-function named(){ which.firstChild.textContent=pick.name; which.setAttribute("aria-label","Model: "+pick.name); rows.forEach((b,i)=>b.setAttribute("aria-checked",CHAT.models[i]===pick)); }
+function picker(on,back){ if(on) heat.close(); menu.hidden=!on; which.setAttribute("aria-expanded",on); if(on) rows[CHAT.models.indexOf(pick)].focus(); else if(back) which.focus(); }
+function named(){ which.firstChild.textContent=pick.name; which.setAttribute("aria-label","Model: "+pick.name); rows.forEach((b,i)=>b.setAttribute("aria-checked",CHAT.models[i]===pick)); heat.use(pick); }
 function choose(m){ picker(false,true); if(m===pick||busy) return; pick=m; try{ localStorage.setItem(PICK,m.id); }catch{} mind?.terminate(); mind=null; ready=false; status.textContent=""; named(); if(!chat.turns.length) draw(); if(field.value.trim()) boot(); }
 which.onclick=()=>picker(menu.hidden); addEventListener("pointerdown",e=>{ if(!menu.hidden&&!e.target.closest(".under")) picker(false); });
 $(".under").onkeydown=e=>{ if(menu.hidden) return; const i=rows.indexOf(document.activeElement), d={ArrowDown:1,ArrowUp:-1}[e.key]; if(e.key==="Escape"){ e.stopPropagation(); picker(false,true); } else if(e.key==="Tab") picker(false); else if(d){ e.preventDefault(); rows[(i+d+rows.length)%rows.length].focus(); } };
+
+const heat=makeHeat(which,{ onOpen:()=>picker(false) });
 
 // --- preview. The film runs in viewer.html, walled off from this page
 let file=null, url="";

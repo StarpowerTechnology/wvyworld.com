@@ -10,5 +10,11 @@ export function makeEar({ onText, onLevel, onState }){ let rec=null, on=false, s
     rec.onend=()=>{ if(on) try{ listen(); }catch{ stop(); } }; rec.start(); }
   function stop(){ if(!on) return; on=false; try{ rec?.stop(); }catch{} cancelAnimationFrame(raf); clearTimeout(bump); stream?.getTracks().forEach(t=>t.stop()); ctx?.close(); stream=ctx=null; onLevel(0); onState(false); }
   return { get on(){ return on; }, stop, start(){ if(on||!Rec) return; on=true; said=""; mute(); onState(true); try{ listen(); }catch{ stop(); return; } meter(); } }; }
-export const mute=()=>{ if(canSpeak) speechSynthesis.cancel(); };
-export function speak(text){ if(!canSpeak||!text) return; mute(); const u=new SpeechSynthesisUtterance(text); u.lang="en-US"; u.rate=1.04; const v=speechSynthesis.getVoices().filter(v=>v.lang.startsWith("en")); u.voice=v.find(v=>/natural|premium|enhanced|siri|samantha|google us/i.test(v.name))||v[0]||null; speechSynthesis.speak(u); }
+let ended=null, queue=[];
+export const mute=()=>{ const f=ended; ended=null; queue=[]; if(canSpeak) speechSynthesis.cancel(); f?.(); };
+if(canSpeak){ speechSynthesis.getVoices(); addEventListener("pagehide",mute); } // the list of voices arrives a moment after it is first asked for
+// Chrome goes quiet about 15 seconds into a long text, so it is read a few sentences at a time. onEnd is called once, when it is finished or stopped
+export function speak(text,onEnd){ if(!canSpeak||!text) return; mute(); const voices=speechSynthesis.getVoices().filter(v=>v.lang.startsWith("en")), voice=voices.find(v=>/natural|premium|enhanced|siri|samantha|google us/i.test(v.name))||voices[0]||null, bits=[];
+  for(const s of text.match(/[\s\S]+?(?:[.!?]["”')]*(?=\s|$)|\n+|$)/g)){ if(bits.length&&(bits.at(-1)+s).length<200) bits[bits.length-1]+=s; else bits.push(s); }
+  const mine=queue=bits.map(s=>s.trim()).filter(Boolean).map(s=>{ const u=new SpeechSynthesisUtterance(s); u.lang="en-US"; u.rate=1.04; u.voice=voice; return u; }); if(!mine.length) return onEnd?.();
+  ended=onEnd||null; mine.at(-1).onend=mine.at(-1).onerror=()=>{ if(queue!==mine) return; const f=ended; ended=null; queue=[]; f?.(); }; mine.forEach(u=>speechSynthesis.speak(u)); }
