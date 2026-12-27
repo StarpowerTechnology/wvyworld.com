@@ -3,7 +3,7 @@
 import { CHAT } from "../content.js";
 import { makeInkBar } from "./ink-bar.js";
 import { makeEar, canListen } from "./voice.js";
-const $=s=>document.querySelector(s), KEY="wvy-threads-v2", PICK="wvy-model";
+const $=s=>document.querySelector(s), KEY="wvy-threads-v2", PICK="wvy-model-2";
 const side=$("aside"), pane=$("section"), stage=$("#stage"), code=$("section pre"), field=$("textarea"), thread=$("#thread"), feed=$("#feed"), filter=$("#filter"), status=$("#status"), send=$("#send"), which=$("#which"), menu=$("#models");
 const svg=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`, PANEL="M3 4h18v16H3z M9 4v16", PLUS="M12 4v16M4 12h16";
 for(const [id,d] of Object.entries({ collapse:PANEL, expand:PANEL, fresh:PLUS, plus:PLUS, find:"M18 10a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5", send:"M12 20V4m-7 7 7-7 7 7", mic:"M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3M5 11a7 7 0 0 0 14 0M12 18v3", closePane:"M5 5l14 14M19 5 5 19", replay:"M4 10a8 8 0 1 1 1 7M4 4v6h6", save:"M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" })) $("#"+id).insertAdjacentHTML("afterbegin",svg(d));
