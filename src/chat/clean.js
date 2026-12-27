@@ -1,10 +1,12 @@
 // The clean chat: chat.html without any 3D. It uses the same models (content.js, the workers beside this file)
 // and the same saved chats as the Chat planet, so a talk started in one is there in the other.
 import { CHAT } from "../content.js";
+import { makeInkBar } from "./ink-bar.js";
+import { makeEar, canListen } from "./voice.js";
 const $=s=>document.querySelector(s), KEY="wvy-threads-v2", PICK="wvy-model";
 const side=$("aside"), pane=$("section"), stage=$("#stage"), code=$("section pre"), field=$("textarea"), thread=$("#thread"), feed=$("#feed"), filter=$("#filter"), status=$("#status"), send=$("#send"), which=$("#which"), menu=$("#models");
 const svg=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`, PANEL="M3 4h18v16H3z M9 4v16", PLUS="M12 4v16M4 12h16";
-for(const [id,d] of Object.entries({ collapse:PANEL, expand:PANEL, fresh:PLUS, plus:PLUS, find:"M18 10a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5", send:"M12 20V4m-7 7 7-7 7 7", closePane:"M5 5l14 14M19 5 5 19", replay:"M4 10a8 8 0 1 1 1 7M4 4v6h6", save:"M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" })) $("#"+id).insertAdjacentHTML("afterbegin",svg(d));
+for(const [id,d] of Object.entries({ collapse:PANEL, expand:PANEL, fresh:PLUS, plus:PLUS, find:"M18 10a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5", send:"M12 20V4m-7 7 7-7 7 7", mic:"M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3M5 11a7 7 0 0 0 14 0M12 18v3", closePane:"M5 5l14 14M19 5 5 19", replay:"M4 10a8 8 0 1 1 1 7M4 4v6h6", save:"M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" })) $("#"+id).insertAdjacentHTML("afterbegin",svg(d));
 const el=(p,t,s="",c="")=>{ const e=document.createElement(t); e.textContent=s; if(c) e.className=c; p.append(e); return e; };
 const narrow=()=>innerWidth<=950, touch=matchMedia("(pointer:coarse)").matches;
 
@@ -23,7 +25,7 @@ function list(){ const box=$("#history"), q=filter.value.toLowerCase(); box.repl
   for(const c of chats){ if(q&&!c.turns.some(t=>t.q.toLowerCase().includes(q))) continue; const b=el(box,"button",c.turns[0].q); b.classList.toggle("active",c===chat); b.onclick=()=>select(c); } }
 $("#find").onclick=()=>{ filter.hidden=!filter.hidden; filter.value=""; list(); if(!filter.hidden) filter.focus(); }; filter.oninput=list;
 $("#fresh").onclick=$("#plus").onclick=()=>select({turns:[]});
-function select(c){ halt(); closePane(); chat=c; field.value=""; resize(); if(narrow()) sidebar(false); draw(); if(!touch) field.focus(); }
+function select(c){ halt(); ear.stop(); closePane(); chat=c; field.value=""; resize(); if(narrow()) sidebar(false); draw(); if(!touch) field.focus(); }
 
 // --- the talk. An answer is words, and sometimes one ```html film, which becomes a card
 const FILM=/^([\s\S]*?)`{3}html\n([\s\S]*?)\n`{3}([\s\S]*)$/;
@@ -60,14 +62,23 @@ function boot(){ if(mind&&mindOf===pick.id) return; mind?.terminate(); ready=fal
 function post(t){ t.id=++jobs; mind.postMessage({ id:t.id, turns:chat.turns.slice(0,chat.turns.indexOf(t)+1).map(({q,a,t})=>({q,a:a??null,t})) }); }
 function ask(t){ delete t.err; delete t.t; Object.assign(t,{now:"",a:null,by:pick.id}); busy=t; answer(t); buttons(); boot(); if(ready) post(t); }
 function halt(){ if(!busy) return; const t=busy; busy=null; if(ready) mind.postMessage({stop:t.id}); t.a=parts(t.now).text||"Stopped."; answer(t); store(); buttons(); }
-function say(text){ text=text.trim().slice(0,600); if(!text||busy) return; const t={q:text,a:null}; chat.turns.push(t); chats=[chat,...chats.filter(c=>c!==chat)]; field.value=""; resize(); busy=t; draw(); ask(t); store(); }
+function say(text){ text=text.trim().slice(0,600); if(!text||busy) return; ear.stop(); bar.send(); const t={q:text,a:null}; chat.turns.push(t); chats=[chat,...chats.filter(c=>c!==chat)]; field.value=""; resize(); busy=t; draw(); ask(t); store(); }
 
-// --- prompt bar
+// --- prompt bar. Letters fly up out of a pile of symbols (ink-bar.js). The pile only shows while somebody types or talks
+const box=$(".compose"), bar=makeInkBar(box,field,{tucked:true}), mic=$("#mic"), clock=$("#clock"); let sink=0, before="", ticking=0;
+function pile(){ const on=ear.on||!!field.value; clearTimeout(sink); const set=()=>{ box.classList.toggle("up",on); bar.rise(on); bar.awake(on); }; if(on) set(); else sink=setTimeout(set,700); }
+const ear=makeEar({ onLevel:k=>bar.hear(k), onText(s){ field.value=((before?before+" ":"")+s).slice(0,600); resize(); field.scrollTop=field.scrollHeight; boot(); },
+  onState(on,note){ mic.classList.toggle("on",on); mic.title=on?"Stop listening":"Talk"; mic.setAttribute("aria-label",mic.title); field.placeholder=on?"Listening…":CHAT.ask; clearInterval(ticking); clock.hidden=!on;
+    if(on){ before=field.value.trim(); const t0=Date.now(), show=()=>{ const s=Math.floor((Date.now()-t0)/1e3); clock.textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); }; show(); ticking=setInterval(show,500); } else if(note) status.textContent=note; pile(); } });
+mic.hidden=!canListen; mic.onclick=()=>ear.on?ear.stop():ear.start();
 function buttons(){ send.classList.toggle("stop",!!busy); send.disabled=!busy&&!field.value.trim(); send.title=busy?"Stop":"Send"; send.setAttribute("aria-label",send.title); which.disabled=!!busy; }
-function resize(){ field.style.height="auto"; field.style.height=field.scrollHeight+"px"; buttons(); }
+function resize(){ field.style.height="auto"; field.style.height=Math.min(field.scrollHeight,112)+"px"; bar.write(); pile(); buttons(); }
 field.oninput=()=>{ resize(); if(field.value.trim()) boot(); };
 field.onkeydown=e=>{ if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){ e.preventDefault(); if(!busy) say(field.value); } };
 $("form").onsubmit=e=>{ e.preventDefault(); busy?halt():say(field.value); if(!touch) field.focus(); };
+
+// when the bar grows, the end of the talk stays in sight
+let low=true; feed.addEventListener("scroll",()=>{ low=feed.scrollHeight-feed.scrollTop-feed.clientHeight<40; }); new ResizeObserver(()=>{ if(low) feed.scrollTop=feed.scrollHeight; }).observe(feed);
 
 // --- model picker
 which.innerHTML="<span></span>"+svg("M6 15l6-6 6 6");
@@ -85,6 +96,6 @@ function run(){ const f=document.createElement("iframe"), src=file; f.setAttribu
 function closePane(){ if(file===null) return; file=null; pane.hidden=true; stage.replaceChildren(); code.textContent=""; URL.revokeObjectURL(url); }
 function openPane(name,src){ closePane(); file=src; pane.hidden=false; mode(false); $("#filename").textContent=name; code.textContent=src; url=URL.createObjectURL(new Blob([src],{type:"text/html"})); $("#save").href=url; $("#save").download=name; run(); }
 $("#code").onclick=()=>mode(true); $("#preview").onclick=()=>mode(false); $("#closePane").onclick=closePane; $("#replay").onclick=()=>{ mode(false); run(); };
-addEventListener("keydown",e=>{ if(e.key!=="Escape") return; if(file!==null) closePane(); else if(narrow()) sidebar(false); });
+addEventListener("keydown",e=>{ if(e.key!=="Escape") return; if(ear.on) ear.stop(); else if(file!==null) closePane(); else if(narrow()) sidebar(false); });
 
 named(); select({turns:[]});
