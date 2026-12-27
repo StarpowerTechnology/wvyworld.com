@@ -1,0 +1,90 @@
+// The clean chat: chat.html without any 3D. It uses the same models (content.js, the workers beside this file)
+// and the same saved chats as the Chat planet, so a talk started in one is there in the other.
+import { CHAT } from "../content.js";
+const $=s=>document.querySelector(s), KEY="wvy-threads-v2", PICK="wvy-model";
+const side=$("aside"), pane=$("section"), stage=$("#stage"), code=$("section pre"), field=$("textarea"), thread=$("#thread"), feed=$("#feed"), filter=$("#filter"), status=$("#status"), send=$("#send"), which=$("#which"), menu=$("#models");
+const svg=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`, PANEL="M3 4h18v16H3z M9 4v16", PLUS="M12 4v16M4 12h16";
+for(const [id,d] of Object.entries({ collapse:PANEL, expand:PANEL, fresh:PLUS, plus:PLUS, find:"M18 10a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5", send:"M12 20V4m-7 7 7-7 7 7", closePane:"M5 5l14 14M19 5 5 19", replay:"M4 10a8 8 0 1 1 1 7M4 4v6h6", save:"M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" })) $("#"+id).insertAdjacentHTML("afterbegin",svg(d));
+const el=(p,t,s="",c="")=>{ const e=document.createElement(t); e.textContent=s; if(c) e.className=c; p.append(e); return e; };
+const narrow=()=>innerWidth<=950, touch=matchMedia("(pointer:coarse)").matches;
+
+// --- saved chats: { turns:[{ q: question, a: answer, t: the answer as tokens, by: model id }] }
+let chats=[], chat={turns:[]};
+try{ chats=(JSON.parse(localStorage.getItem(KEY))||[]).filter(c=>Array.isArray(c?.turns)&&c.turns.length&&c.turns.every(t=>typeof t?.q==="string")).slice(0,40); }catch{}
+function store(){ // when the browser's storage is full, the newest chats are the ones that stay
+  const all=chats.slice(0,40).map(c=>({turns:c.turns.map(({q,a,t,by})=>({q,a:a??null,t,by}))}));
+  for(let n=all.length;n>0;n>>=1) try{ localStorage.setItem(KEY,JSON.stringify(all.slice(0,n))); if(n<all.length) status.textContent="Storage is full, so only your newest chats are kept"; return; }catch{}
+  status.textContent="Storage is full, so this chat lasts until you close the page"; }
+
+// --- sidebar
+function sidebar(on){ side.hidden=!on; $("#shade").hidden=!on; $("#expand").hidden=on; }
+$("#collapse").onclick=$("#shade").onclick=()=>sidebar(false); $("#expand").onclick=()=>sidebar(true); sidebar(!narrow());
+function list(){ const box=$("#history"), q=filter.value.toLowerCase(); box.replaceChildren();
+  for(const c of chats){ if(q&&!c.turns.some(t=>t.q.toLowerCase().includes(q))) continue; const b=el(box,"button",c.turns[0].q); b.classList.toggle("active",c===chat); b.onclick=()=>select(c); } }
+$("#find").onclick=()=>{ filter.hidden=!filter.hidden; filter.value=""; list(); if(!filter.hidden) filter.focus(); }; filter.oninput=list;
+$("#fresh").onclick=$("#plus").onclick=()=>select({turns:[]});
+function select(c){ halt(); closePane(); chat=c; field.value=""; resize(); if(narrow()) sidebar(false); draw(); if(!touch) field.focus(); }
+
+// --- the talk. An answer is words, and sometimes one ```html film, which becomes a card
+const FILM=/^([\s\S]*?)`{3}html\n([\s\S]*?)\n`{3}([\s\S]*)$/;
+function parts(a){ const s=String(a??""), m=s.match(FILM); if(m) return { text:[m[1].trim(),m[3].trim()].filter(Boolean).join("\n"), src:m[2], name:(m[2].match(/<title>([^<]+)<\/title>/i)?.[1]||"WVY scene").trim().replace(/[^\w-]+/g,"-")+".html" };
+  const cut=s.search(/`{3}html|`{3}h?t?m?$/); return cut<0?{text:s.trim()}:{text:s.slice(0,cut).trim(),part:s.length-cut}; }
+function answer(t){ const a=t.el; if(!a) return; const p=parts(t.a??t.now), going=t.a==null&&!t.err;
+  const body=a.querySelector(".text")||el(a,"div","","text"); if(body.dataset.t!==p.text){ body.dataset.t=p.text; body.replaceChildren(); p.text.split(/`{3}\w*\n([\s\S]*?)(?:\n`{3}|$)/).forEach((s,i)=>i%2?el(body,"pre",s):s&&body.append(s.replace(/^\n+|\n+$/g,""))); }
+  a.classList.toggle("wait",t===busy&&!p.text&&!p.part);
+  let card=a.querySelector(".file"); if(!p.src&&!t.err&&!(p.part&&going)){ card?.remove(); return; }
+  if(!card){ card=el(a,"button","","file"); card.type="button"; card.innerHTML=svg("M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16")+"<span><b></b><small></small></span>"+svg("M9 5l7 7-7 7"); }
+  const film=(CHAT.models.find(m=>m.id===t.by)||CHAT.models[0]).film, k=Math.min(99,Math.max(1,Math.round((p.part||0)/film*100)))+"%", open=p.src||t.err;
+  card.style.setProperty("--k",open?"0%":k); card.disabled=!open; card.querySelector("b").textContent=t.err||(p.src?p.name:"Building your world"); card.querySelector("small").textContent=t.err?"Tap to try again":p.src?"HTML · Open preview":k;
+  card.onclick=()=>{ if(!t.err) openPane(p.name,p.src); else if(!busy) ask(t); }; }
+function draw(){ thread.replaceChildren(); $("#title").textContent=chat.turns[0]?.q||"New chat";
+  if(!chat.turns.length){ const h=el(thread,"div","","hello"); el(h,"p",pick.hello); const i=el(h,"div","","ideas"); for(const s of pick.ideas){ const b=el(i,"button",s); b.type="button"; b.onclick=()=>say(s); } }
+  for(const t of chat.turns){ el(thread,"article",t.q,"me"); t.el=el(thread,"article"); answer(t); } list(); feed.scrollTop=feed.scrollHeight; }
+
+// --- the model, thinking in its own thread. It is fetched when somebody starts to type, not before
+let pick=CHAT.models[0], mind=null, mindOf="", ready=false, busy=null, jobs=0;
+try{ pick=CHAT.models.find(m=>m.id===localStorage.getItem(PICK))||pick; }catch{}
+function failed(why){ console.error(why); mind?.terminate(); mind=null; mindOf=""; ready=false; status.textContent=""; if(busy){ busy.err=pick.name+" could not load"; const t=busy; busy=null; answer(t); buttons(); } else status.textContent=pick.name+" could not load"; }
+function boot(){ if(mind&&mindOf===pick.id) return; mind?.terminate(); ready=false; mindOf=pick.id; status.textContent="Loading "+pick.name;
+  const w=mind=new Worker(new URL("./"+pick.worker,import.meta.url)); w.onerror=e=>{ if(w===mind) failed(e.message); };
+  w.onmessage=({data:m})=>{ if(w!==mind) return;
+    if(m.load!==undefined){ status.textContent=`Loading ${pick.name} ${Math.min(99,Math.floor(m.load*100))}%`; return; }
+    if(m.ready){ ready=true; status.textContent=""; if(busy) post(busy); return; }
+    if(m.error&&m.id===undefined) return failed(m.error);
+    const t=busy; if(!t||m.id!==t.id) return;
+    if(m.error==="stopped") t.a=parts(t.now).text||"Stopped."; else if(m.error){ t.err="That one tangled"; console.error(m.error); } else if(m.done){ t.a=m.text; t.t=m.t; } else t.now=m.text;
+    if(m.error||m.done) busy=null;
+    const near=feed.scrollHeight-feed.scrollTop-feed.clientHeight<140; answer(t); if(near) feed.scrollTop=feed.scrollHeight;
+    if(!busy){ store(); buttons(); $("#heard").textContent=parts(t.a).text||t.err||""; } };
+  w.postMessage({load:true}); }
+function post(t){ t.id=++jobs; mind.postMessage({ id:t.id, turns:chat.turns.slice(0,chat.turns.indexOf(t)+1).map(({q,a,t})=>({q,a:a??null,t})) }); }
+function ask(t){ delete t.err; delete t.t; Object.assign(t,{now:"",a:null,by:pick.id}); busy=t; answer(t); buttons(); boot(); if(ready) post(t); }
+function halt(){ if(!busy) return; const t=busy; busy=null; if(ready) mind.postMessage({stop:t.id}); t.a=parts(t.now).text||"Stopped."; answer(t); store(); buttons(); }
+function say(text){ text=text.trim().slice(0,600); if(!text||busy) return; const t={q:text,a:null}; chat.turns.push(t); chats=[chat,...chats.filter(c=>c!==chat)]; field.value=""; resize(); busy=t; draw(); ask(t); store(); }
+
+// --- prompt bar
+function buttons(){ send.classList.toggle("stop",!!busy); send.disabled=!busy&&!field.value.trim(); send.title=busy?"Stop":"Send"; send.setAttribute("aria-label",send.title); which.disabled=!!busy; }
+function resize(){ field.style.height="auto"; field.style.height=field.scrollHeight+"px"; buttons(); }
+field.oninput=()=>{ resize(); if(field.value.trim()) boot(); };
+field.onkeydown=e=>{ if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){ e.preventDefault(); if(!busy) say(field.value); } };
+$("form").onsubmit=e=>{ e.preventDefault(); busy?halt():say(field.value); if(!touch) field.focus(); };
+
+// --- model picker
+which.innerHTML="<span></span>"+svg("M6 15l6-6 6 6");
+const rows=CHAT.models.map(m=>{ const b=el(menu,"button"); b.type="button"; b.setAttribute("role","menuitemradio"); b.innerHTML="<span><b></b><small></small></span>"+svg("M5 12.5l4.5 4.5L19 7.5"); b.querySelector("b").textContent=m.name; b.querySelector("small").textContent=m.line; b.onclick=()=>choose(m); return b; });
+function picker(on,back){ menu.hidden=!on; which.setAttribute("aria-expanded",on); if(on) rows[CHAT.models.indexOf(pick)].focus(); else if(back) which.focus(); }
+function named(){ which.firstChild.textContent=pick.name; which.setAttribute("aria-label","Model: "+pick.name); rows.forEach((b,i)=>b.setAttribute("aria-checked",CHAT.models[i]===pick)); }
+function choose(m){ picker(false,true); if(m===pick||busy) return; pick=m; try{ localStorage.setItem(PICK,m.id); }catch{} mind?.terminate(); mind=null; ready=false; status.textContent=""; named(); if(!chat.turns.length) draw(); if(field.value.trim()) boot(); }
+which.onclick=()=>picker(menu.hidden); addEventListener("pointerdown",e=>{ if(!menu.hidden&&!e.target.closest(".under")) picker(false); });
+$(".under").onkeydown=e=>{ if(menu.hidden) return; const i=rows.indexOf(document.activeElement), d={ArrowDown:1,ArrowUp:-1}[e.key]; if(e.key==="Escape"){ e.stopPropagation(); picker(false,true); } else if(e.key==="Tab") picker(false); else if(d){ e.preventDefault(); rows[(i+d+rows.length)%rows.length].focus(); } };
+
+// --- preview. The film runs in viewer.html, walled off from this page
+let file=null, url="";
+function mode(c){ code.hidden=!c; stage.hidden=c; $("#preview").classList.toggle("active",!c); $("#code").classList.toggle("active",c); }
+function run(){ const f=document.createElement("iframe"), src=file; f.setAttribute("sandbox","allow-scripts"); f.title="Preview"; f.src="viewer.html"; f.onload=()=>{ f.onload=null; f.contentWindow.postMessage(src,"*"); }; stage.replaceChildren(f); }
+function closePane(){ if(file===null) return; file=null; pane.hidden=true; stage.replaceChildren(); code.textContent=""; URL.revokeObjectURL(url); }
+function openPane(name,src){ closePane(); file=src; pane.hidden=false; mode(false); $("#filename").textContent=name; code.textContent=src; url=URL.createObjectURL(new Blob([src],{type:"text/html"})); $("#save").href=url; $("#save").download=name; run(); }
+$("#code").onclick=()=>mode(true); $("#preview").onclick=()=>mode(false); $("#closePane").onclick=closePane; $("#replay").onclick=()=>{ mode(false); run(); };
+addEventListener("keydown",e=>{ if(e.key!=="Escape") return; if(file!==null) closePane(); else if(narrow()) sidebar(false); });
+
+named(); select({turns:[]});

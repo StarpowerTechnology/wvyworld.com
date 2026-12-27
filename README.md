@@ -1,10 +1,13 @@
 # WVY World
 
-One page, one seamless universe. No build step: upload this folder to any static host.
+A choice at the door: one seamless 3D universe, or just the chat. No build step: upload this folder to any static host.
 
 | Path | What is in it |
 | --- | --- |
-| `index.html` | The page |
+| `index.html` | The home page: pick WVY World 3D or the clean chat. `css/start.css`, `src/start.js`, and the filmed planet `img/planet.mp4` |
+| `3d.html` | WVY World 3D |
+| `chat.html` | The clean chat, no 3D. `css/clean-chat.css` and `src/chat/clean.js`. Same models and same saved chats as the Chat planet |
+| `src/old-links.js` | Sends links like `wvyworld.com/#chat` on to the 3D site |
 | `viewer.html` | The walled-off page that runs the scenes WVY makes |
 | `src/content.js` | **Edit this one.** Words, links, planet positions and sizes, and where the star hangs |
 | `src/main.js` | Scrolling, clicking, flights, the draw loop |

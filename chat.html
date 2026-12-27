@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; connect-src 'self'; img-src 'self'; style-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<script src="src/secure.js"></script>
+<title>WVY Chat</title>
+<meta name="description" content="Chat with WVY's small models, right in your browser.">
+<link rel="canonical" href="https://wvyworld.com/chat">
+<meta property="og:title" content="WVY Chat">
+<meta property="og:description" content="Chat with WVY's small models, right in your browser.">
+<meta property="og:image" content="https://wvyworld.com/img/share.jpg">
+<link rel="icon" href="img/icon.png">
+<link rel="apple-touch-icon" href="img/icon.png">
+<meta name="theme-color" content="#191919">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="css/clean-chat.css">
+<link rel="modulepreload" href="src/content.js">
+</head>
+<body>
+<aside hidden><header><button id="collapse" title="Hide sidebar" aria-label="Hide sidebar"></button><strong>WVY</strong></header><button id="fresh">New chat</button><button id="find">Search chats</button><input hidden id="filter" placeholder="Search chats" aria-label="Search chats"><p class="label">Recents</p><div id="history"></div><footer><a href="./">Home</a><a href="3d.html">WVY World 3D</a></footer></aside>
+<div id="shade" hidden></div>
+<main><header><button id="expand" title="Show sidebar" aria-label="Show sidebar"></button><span id="title">New chat</span><button id="plus" class="right" title="New chat" aria-label="New chat"></button></header><div id="feed"><div id="thread"></div></div>
+<form><div class="compose"><textarea rows="1" maxlength="600" placeholder="Message WVY" aria-label="Message WVY" enterkeyhint="send" autocomplete="off"></textarea><button id="send" type="submit" title="Send" aria-label="Send" disabled></button></div>
+<div class="under"><button id="which" type="button" aria-haspopup="menu" aria-expanded="false"></button><small id="status" role="status"></small><div id="models" role="menu" aria-label="Model" hidden></div></div></form></main>
+<section hidden aria-label="Preview"><header><span id="filename"></span><button class="right" id="closePane" title="Close preview" aria-label="Close preview"></button></header><nav><button id="preview" class="active">Preview</button><button id="code">Code</button><button class="right" id="replay" title="Replay" aria-label="Replay"></button><a id="save">Download</a></nav><div id="stage"></div><pre hidden></pre></section>
+<p id="heard" role="log" aria-live="polite"></p>
+<script type="module" src="src/chat/clean.js"></script>
+<noscript>The chat needs JavaScript, because the model runs in your browser.</noscript>
+</body>
+</html>

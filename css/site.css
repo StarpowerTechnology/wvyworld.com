@@ -44,6 +44,7 @@ canvas.guest { z-index:1; pointer-events:none; opacity:0; }
 .btn { min-height:40px; padding:0 16px; border-radius:999px; background:#000; color:#fff; border:1.5px solid #fff; outline:0; font-size:14px; line-height:1; white-space:nowrap; }
 .btn:hover { background:#fff; color:#000; } .btn:active { transform:scale(.96); }
 #land { gap:10px; }
+#out { display:none; align-items:center; pointer-events:auto; } body.space #out { display:inline-flex; }
 @media (max-width:600px) { #land { flex-wrap:nowrap; gap:7px; padding:0 8px; bottom:max(16px,env(safe-area-inset-bottom)); } .btn { min-height:38px; padding:0 clamp(8px,3.2vw,14px); font-size:clamp(11.5px,3.4vw,13px); } }
 /* the badges of the Contact planet: a clear link over each one and its name under it */
 #links { position:fixed; inset:0; z-index:4; pointer-events:none; } #links[hidden] { display:none; } #links a { position:absolute; left:0; top:0; pointer-events:auto; display:flex; align-items:center; text-decoration:none; } #links a.ghost { border-radius:50%; font-size:0; } 
