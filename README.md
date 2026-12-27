@@ -1,12 +1,17 @@
 # WVY World
 
-A choice at the door: one seamless 3D universe, or just the chat. No build step: upload this folder to any static host.
+Three doors on the home page: one seamless 3D universe, just the chat, or the research site. No build step: upload this folder to any static host.
 
 | Path | What is in it |
 | --- | --- |
-| `index.html` | The home page: pick WVY World 3D or the clean chat. `css/start.css`, `src/start.js`, and the filmed planet `img/planet.mp4` |
+| `index.html` | The home page: pick WVY World 3D, the clean chat or Research. `css/start.css`, `src/start.js`, and the filmed planet, star and book: `img/planet.mp4`, `img/star.mp4`, `img/book-light.mp4` and `img/book-dark.mp4`, one for each color mode |
 | `3d.html` | WVY World 3D |
 | `chat.html` | The clean chat, no 3D, with the same animated prompt bar. `css/clean-chat.css` and `src/chat/clean.js`. Same models and same saved chats as the Chat planet |
+| `research/` | The research site, plain pages with no 3D: overview, film, 3D, music, intelligence, vision, technology, SuperWVY, Empty-56M and models. `css/research.css` is the look, `src/research/lanes.js` draws the map of Empty-56M, `src/research/charts.js` the charts of SuperWVY and the “Watch it think” box |
+| `src/research/site.js` | **Edit this one** for the blog list, the menu, and the Discord, GitHub and Hugging Face links on the Research pages |
+| `research/blog/` | One file per post, plus `_template.html` to copy |
+| `research/threejs/` | Three.js for 3D artists, the guide with 60 live examples. It loads three.js from a CDN, so its page allows that one |
+| `research/files/smallest.py` | The 816-weight model shown on the Technology page |
 | `src/old-links.js` | Sends links like `wvyworld.com/#chat` on to the 3D site |
 | `viewer.html` | The walled-off page that runs the scenes WVY makes |
 | `src/content.js` | **Edit this one.** Words, links, planet positions and sizes, and where the star hangs |
@@ -18,6 +23,24 @@ A choice at the door: one seamless 3D universe, or just the chat. No build step:
 | `tools/` | `knit-buttons.html` knits new button pictures. Not used by the site itself |
 | `models/` | Weights and tokenizer of each model in the chat. `superwvy-103b-zero-1.6m/model.bin` and `superwvy-56b-zero-1m/model.bin` are gzip packs, the second one from inside `SuperWVY Chat.html` in the model's own repo |
 | `img/` | Star logo, knitted buttons, and the planet pictures shown while a world loads. |
-| `vendor/` | three.js |
+| `vendor/` | three.js, and the two typefaces of the Research pages |
 
 To try it on your computer, run `python3 -m http.server` in this folder and open http://localhost:8000.
+
+## Add a blog post
+
+1. Copy `research/blog/_template.html` and give the copy a short name, like `new-model.html`.
+2. Write the title, one sentence and the post in it. The notes inside the file say where. Take out the `noindex` line.
+3. Open `src/research/site.js` and add one line at the top of `POSTS` with the date, title, one sentence, file name and kind.
+
+The post then shows on the blog page, and the newest three show on the Research page.
+
+## Films and charts
+
+- The films on the 3D page are SuperWVY's own answers. Each one was asked for with the prompt under it (seed 5), and its three.js code was drawn frame by frame into `img/research/`.
+- The charts in `img/research/` named `atlas`, `values` and `firing` were computed from `models/superwvy-56b-zero-1m/model.bin` and `models/wvy-23m/`. If a model file changes, they have to be made again. `tools/charts.py` does that.
+- “Watch it think” runs the model through `src/chat/superwvy.js`. It sets `model.fire` to a list, and the model writes down each neuron that fires.
+
+## Numbers on the Research pages
+
+Every score comes from a model card on Hugging Face. When a card changes, change it here too: `research/models.html`, and the page or post of that model.

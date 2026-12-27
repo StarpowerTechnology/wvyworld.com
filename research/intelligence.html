@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self'; style-src 'self'; font-src 'self'; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../src/secure.js"></script>
+<title>Intelligence | WVY Research</title>
+<meta name="description" content="Sculpted intelligence: connections made directly in the model, and charts of every weight inside SuperWVY.">
+<link rel="canonical" href="https://wvyworld.com/research/intelligence">
+<meta property="og:title" content="Intelligence">
+<meta property="og:description" content="Sculpted intelligence: connections made directly in the model, and charts of every weight inside SuperWVY.">
+<meta property="og:image" content="https://wvyworld.com/img/share.jpg">
+<meta property="og:url" content="https://wvyworld.com/research/intelligence">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../img/icon.png">
+<link rel="apple-touch-icon" href="../img/icon.png">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#191919">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="preload" as="font" type="font/woff2" href="../vendor/fonts/hanken-grotesk.woff2" crossorigin>
+<link rel="stylesheet" href="../css/fonts.css">
+<link rel="stylesheet" href="../css/research.css">
+</head>
+<body>
+<script src="../src/research/site.js"></script>
+<main class="article">
+<header><p class="kind">Sculpted intelligence</p><h1>Intelligence</h1><p class="lede">We make connections directly in the model to transfer capabilities. Then we look inside to understand every one of them.</p></header>
+<nav class="toc" aria-label="On this page"></nav>
+<div class="body">
+<h2>Making a connection</h2>
+<p>Training changes every weight a little, over and over, until the answers improve. We pick two ideas and connect them.</p>
+<p>In our models an idea has an address, called a lane. A neuron listens to one lane and speaks into another. That is a connection, and it’s small enough to write by hand. In the blueprint, one neuron runs from Phrygian to dark. Say the first, and the model answers the second. <a href="technology.html">Technology</a> shows the code.</p>
+<h2>Transferring a capability</h2>
+<p>A capability is a group of connections. Once it works in one place, you can wire it to another. Three examples:</p>
+<ul>
+<li><b>Material to creature.</b> There is no jade fox stored in SuperWVY. Jade is placed once and fox is placed once. Both connect to the same film, so they meet there.</li>
+<li><b>Animal to animal.</b> A creature is 39 numbers, such as leg length, neck and wings. Name two animals and the model averages their numbers into a new one.</li>
+<li><b>Sound to picture.</b> The blueprint connects 808s to a handheld camera and hi-hat rolls to strobes, so knowing a beat becomes knowing how to film it.</li>
+</ul>
+<h2>Generalizing</h2>
+<p>We want one capability to work in cases nobody planned. SuperWVY holds 161 creatures, 62 materials, 17 places, 14 kinds of light and 16 actions. That is 270 placed ideas, and they combine into 38,011,456 different scenes. Nobody wrote those scenes, and we’ve only looked at a few.</p>
+<p>Our trained models do it their own way. We hide combinations during training and check whether the model can still make them. WVY-3D-23m passed 218 of 240 samples on object and style pairs it had never seen. WVY-Image-Composition-101 learned from 6 pictures and drew all 119 scenes we hid.</p>
+<p>Combining isn’t the same as understanding. SuperWVY can put any material on any creature, but outside what it holds, it’s lost. Closing that gap is the work.</p>
+<h2>Sculpting emergence</h2>
+<p>Emergence is when a model can do something nobody put there. In most models you find out by surprise and can’t say why. We want to place the parts so that new abilities appear where they meet, and then be able to point at the connections that did it.</p>
+<h2>Inside the model</h2>
+<p>These are the real weights of SuperWVY-56B-Zero-1M, read from the file the chat loads. We made these charts for this page on December 27.</p>
+</div>
+<figure class="wide chart-fig"><div class="scroll" tabindex="0" role="group" aria-label="Every connection in SuperWVY"><div class="chart" data-atlas><div class="plot"><picture><source srcset="../img/research/atlas-dark.webp" media="(prefers-color-scheme:dark)"><img src="../img/research/atlas-light.webp" width="1600" height="1381" alt="A tall chart with a band for each layer. Orange marks move to the right as the layers go down, because each layer writes on fresh lanes. Blue marks show later layers reading what earlier ones wrote." loading="lazy"></picture></div><p class="axis"><span>Lane 0</span><span>Lane 126,455</span></p></div></div>
+<p class="key"><span class="k read">Reads a lane</span><span class="k write">Writes to a lane</span></p>
+<output>Tap or move over the chart to read it.</output>
+<figcaption>Every connection in SuperWVY. Left to right is the lane. Top to bottom is the layer, and inside a layer, each neuron, channel or word piece has its own height. One dot is one weight, 958,132 in all. The other 133,514 are thresholds and position weights, which don’t join a neuron to a lane.</figcaption></figure>
+<div class="body">
+<p>Follow the orange down the page. Each layer writes on fresh lanes, further to the right, and the blue below shows later layers reading them. The long diagonals are lists, where every item has its own lane. The solid patch in layer 2 is where the model holds everything it can say: 53,733 neurons, most of them one place in its text.</p>
+<h2>Watch it think</h2>
+<p>This runs the model in your browser and draws every neuron at the moment it fires.</p>
+</div>
+<figure class="wide chart-fig" data-think>
+<form><label for="ask">Ask it something</label><div><input id="ask" value="make a jade fox running in the snow at night" autocomplete="off" maxlength="200"><button class="button">Watch it think</button></div>
+<p class="asks"><button type="button" data-ask>hi</button><button type="button" data-ask>what makes a sunset look sad</button><button type="button" data-ask>what is 48 + 17?</button></p></form>
+<div class="scroll" tabindex="0" role="group" aria-label="Neurons firing over time"><div class="chart" data-fired><div class="plot"><picture><source srcset="../img/research/firing-dark.webp" media="(prefers-color-scheme:dark)"><img src="../img/research/firing-light.webp" width="1600" height="754" alt="A wide chart. In layer 1, neurons fire in a row of triangles. In layer 2, one neuron at a time forms a long line that slopes down." loading="lazy"></picture></div><p class="axis"><span>First word piece</span><span>Last</span></p></div></div>
+<output>12,723 steps. On average 172 of 139,631 neurons fired at each one.</output><pre class="said" tabindex="0"></pre>
+<figcaption>Left to right is time, one step for each word piece it reads or writes. Top to bottom is every neuron, by layer. A dot means that neuron fired. The picture you see first is the jade fox film on the <a href="3d.html">3D page</a>.</figcaption></figure>
+<div class="body">
+<p>In the jade fox film, the triangles in layer 1 are the model counting how far into a block of code it is. Each triangle is one block. The sloping line in layer 2 is the text itself: 12,775 neurons, each firing exactly once.</p>
+<h2>Placed and trained, side by side</h2>
+<p>Here is every weight by its size, in two models that both run in the chat.</p>
+</div>
+<div class="wide twin">
+<figure><h3>SuperWVY, placed</h3><div class="valued"><div class="ticks" data-ticks="placed"><span>1 billion</span><span>1 million</span><span>1,000</span><span>1</span><span>−1</span><span>−1,000</span><span>−1 million</span><span>−1 billion</span></div><picture><source srcset="../img/research/values-placed-dark.webp" media="(prefers-color-scheme:dark)"><img src="../img/research/values-placed-light.webp" width="900" height="760" alt="Weights sit on thin separate lines in each layer" loading="lazy"></picture></div><p class="axis"><span>Words in</span><span>Layers 0 to 8</span><span>Words out</span></p><figcaption>1,091,646 weights. The dots fall on lines because every number was chosen: 62.4% of the weights are exactly 1.</figcaption></figure>
+<figure><h3>WVY-23M, trained</h3><div class="valued"><div class="ticks" data-ticks="trained"><span>1.5</span><span>1</span><span>0.5</span><span>0</span><span>−0.5</span><span>−1</span><span>−1.5</span></div><picture><source srcset="../img/research/values-trained-dark.webp" media="(prefers-color-scheme:dark)"><img src="../img/research/values-trained-light.webp" width="900" height="760" alt="Weights form a thick blurred band around zero in each layer" loading="lazy"></picture></div><p class="axis"><span>Words in</span><span>Layers 0 to 7</span></p><figcaption>23,174,592 weights. About 98 in 100 sit between −0.1 and 0.1, and nobody chose any of them. The small clouds above are the scaling weights of each layer.</figcaption></figure>
+</div>
+<div class="body"><p>The two charts use different scales, because the placed weights run into the billions. Side to side inside a column means nothing, it only spreads the dots out.</p>
+<h2>Where the weights are</h2>
+<p>Layers 2 and 7 hold more than half of the model. Layer 2 holds the text, and layer 7 finishes sums and character swaps.</p>
+</div>
+<figure class="wide chart-fig"><p class="key"><span class="k att">Attention, looks back</span><span class="k rest">Everything else</span></p><div class="bars" data-bars></div><figcaption>Weights that aren’t zero in each part of SuperWVY. They add up to 1,091,646.</figcaption></figure>
+<div class="body">
+<h2>The map we’re building on</h2>
+<p>SuperWVY’s layout was left to the AI model that built it. In Empty-56M, the blueprint, we draw the map first. These are its 512 lanes. Tap one to read it.</p>
+</div>
+<figure class="wide" data-lanes></figure>
+<div class="body">
+<h2>What we still can’t see</h2>
+<ul>
+<li><b>Seeing isn’t understanding.</b> We can point at every connection in SuperWVY. That doesn’t tell us how a million of them behave together.</li>
+<li><b>The file holds numbers, not names.</b> So the first chart shows lane 63,016, not what it means.</li>
+<li><b>Trained models stay blurry.</b> We can chart WVY-23M, but we can’t say what one of its weights is for.</li>
+</ul>
+<div class="actions"><a class="button" href="vision.html">Why we do this</a><a class="button plain" href="empty-56m.html">Build your own</a></div>
+</div>
+</main>
+<script src="../src/research/lanes.js"></script><script src="../src/research/charts.js"></script>
+</body>
+</html>

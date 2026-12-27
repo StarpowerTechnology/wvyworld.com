@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self'; style-src 'self'; font-src 'self'; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../src/secure.js"></script>
+<title>Sculpted intelligence | WVY Research</title>
+<meta name="description" content="Why we place knowledge in a model on purpose instead of hoping training puts it somewhere useful.">
+<link rel="canonical" href="https://wvyworld.com/research/vision">
+<meta property="og:title" content="Sculpted intelligence">
+<meta property="og:description" content="Why we place knowledge in a model on purpose instead of hoping training puts it somewhere useful.">
+<meta property="og:image" content="https://wvyworld.com/img/share.jpg">
+<meta property="og:url" content="https://wvyworld.com/research/vision">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../img/icon.png">
+<link rel="apple-touch-icon" href="../img/icon.png">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#191919">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="preload" as="font" type="font/woff2" href="../vendor/fonts/hanken-grotesk.woff2" crossorigin>
+<link rel="stylesheet" href="../css/fonts.css">
+<link rel="stylesheet" href="../css/research.css">
+</head>
+<body>
+<script src="../src/research/site.js"></script>
+<main class="article">
+<header><p class="kind">Our vision</p><h1>Sculpted intelligence</h1><p class="lede">An artist should be able to open a model, see where everything is, and change it by hand.</p></header>
+<nav class="toc" aria-label="On this page"></nav>
+<div class="body">
+<h2>The problem</h2>
+<p>Most models start as random numbers, and training pushes those numbers around until the answers come out right. It works, but nobody chooses where anything lands. One idea ends up smeared across thousands of numbers, and one number ends up doing many jobs.</p>
+<p>That is hard on anyone who makes things. If a model lights every scene the same way, you can't open it and move the light. You can only train it again and hope.</p>
+<h2>The idea</h2>
+<p>We want to go the other way. Start from zero. Draw the map first. Then place each piece of knowledge on purpose, piece by piece, so you can look down and see where everything is.</p>
+<p>We call it sculpted intelligence. The model is a city: ideas have addresses, related ideas share a neighborhood, and the connections between them are roads. Phrygian lives on one lane. Dark lives on another. One neuron runs between them, because someone decided it should.</p>
+<h2>What we believe</h2>
+<h3>Small and focused is enough for one job</h3>
+<p>A model built for one craft doesn't need a pile of data. It needs intentional data. <a href="https://huggingface.co/StarpowerTechnology/WVY-Image-Composition-101">WVY-Image-Composition-101</a> learned from 6 pictures and 8 background colors, and it draws all 119 of the scenes we hid from it.</p>
+<h3>You direct, a language model builds</h3>
+<p>We don't type a million weights. We bring references, say what we want and where it goes, and an AI model writes the script that sets the numbers. SuperWVY was made this way. The taste and the direction stay with the artist.</p>
+<h3>It should run where you work</h3>
+<p>The models in <a href="../chat.html">WVY Chat</a> run inside your browser tab.</p>
+<h3>You should get something you can edit</h3>
+<p>Our models hand back code, scenes and shot lists, not only pictures. If the camera is wrong, you change the camera.</p>
+<h3>Say what broke</h3>
+<p>Every model page here has a list of what the model can't do, next to what it can. When we test, we report the first score, not the score after fixing the misses.</p>
+<h2>Four crafts, one city</h2>
+<p>Film, 3D, art and music are usually four tools and four files. In the blueprint they are neighborhoods of one map, with a block between them called Sound to picture, where bass moves the camera and hi-hats fire the strobes.</p>
+<p>They are not equally far along. 3D has the most work behind it. In film, SuperWVY shoots one scene at a time. Art has two models and our three.js guide. Music is mostly plans: it has 75 lanes on the map and four short roads out of it, but there is no public music model yet.</p>
+<h2>Where we are</h2>
+<ol>
+<li><a href="superwvy.html">SuperWVY-56B-Zero-1M</a> is the prototype. It shows that a model with no training can hold a conversation, stay on topic and write a working film.</li>
+<li><a href="empty-56m.html">Empty-56M-1B-Context</a> is the blueprint. The first time, the layout was left to the AI that built it. This time the map comes first, and it is open so anyone can follow it.</li>
+<li>Next is building on the map, one piece at a time, and testing every piece before adding the next.</li>
+</ol>
+<h2>What could prove us wrong</h2>
+<ul>
+<li><b>Room.</b> Trained models fit more in by letting ideas share space. One idea per lane holds less.</li>
+<li><b>Labor.</b> A placed model knows only what someone placed. SuperWVY needed 724 written blocks to be good at a narrow set of things.</li>
+<li><b>Language.</b> Placed weights don't give you general English. SuperWVY says so when it's lost, and that is not the same as understanding.</li>
+</ul>
+<p>We think the trade is worth it for creative tools, where knowing exactly what the model will do matters more than knowing a little about everything. The way to find out is to keep building and keep publishing the misses.</p>
+<div class="actions"><a class="button" href="technology.html">See how it works</a></div>
+</div>
+</main>
+</body>
+</html>

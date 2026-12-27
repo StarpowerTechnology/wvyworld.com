@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self'; style-src 'self'; font-src 'self'; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../src/secure.js"></script>
+<title>SuperWVY-56B-Zero-1M | WVY Research</title>
+<meta name="description" content="A chat model that writes three.js films. 1,091,646 calculated weights and no training.">
+<link rel="canonical" href="https://wvyworld.com/research/superwvy">
+<meta property="og:title" content="SuperWVY-56B-Zero-1M">
+<meta property="og:description" content="A chat model that writes three.js films. 1,091,646 calculated weights and no training.">
+<meta property="og:image" content="https://wvyworld.com/img/share.jpg">
+<meta property="og:url" content="https://wvyworld.com/research/superwvy">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../img/icon.png">
+<link rel="apple-touch-icon" href="../img/icon.png">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#191919">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="preload" as="font" type="font/woff2" href="../vendor/fonts/hanken-grotesk.woff2" crossorigin>
+<link rel="stylesheet" href="../css/fonts.css">
+<link rel="stylesheet" href="../css/research.css">
+</head>
+<body>
+<script src="../src/research/site.js"></script>
+<main class="article">
+<header><p class="kind">Prototype, December 2026</p><h1>SuperWVY-56B-Zero-1M</h1><p class="lede">A small language model that chats, teaches, tells stories and writes three.js films. Nobody trained it.</p><div class="actions"><a class="button" href="../chat.html">Talk to it</a><a class="button plain" href="https://huggingface.co/spaces/StarpowerTechnology/SuperWVY-56b-zero-1m">Hugging Face demo</a></div></header>
+<dl class="facts"><div><dt>1,091,646</dt><dd>weights that aren’t zero</dd></div><div><dt>0</dt><dd>training steps</dd></div><div><dt>262,144</dt><dd>tokens of context</dd></div><div><dt>Under 2 MB</dt><dd>to download in the chat, then it runs in your browser</dd></div></dl>
+<nav class="toc" aria-label="On this page"></nav>
+<div class="body">
+<h2>What the name means</h2>
+<p><b>56B</b> is how many slots the tables would have if every zero was counted: 56,723,369,447. <b>Zero</b> is what almost all of them hold, and how much training it had. <b>1M</b> is the weights that do something.</p>
+<p>The real size is 1,091,646. Don’t compare it to a trained 56B model. You can <a href="intelligence.html#inside-the-model">see every one of them</a>.</p>
+<p>A bigger SuperWVY, with 1,604,725 weights, joined the <a href="../chat.html">chat</a> on December 27. This page is about the first one.</p>
+<h2>What it sounds like</h2>
+<p>These answers came from the model file this site uses, on December 27. They are one chat, with the first answer it gave each time.</p>
+<div class="talk"><p class="me">what can you make?</p><p class="it">Three things: films in three.js, stories with characters, and short lessons on art, film, math and code. Try “a jade fox running in the snow at night”, then “give it wings”. Or ask how cloth physics works. Or say “tell me a story about a lonely robot”.</p>
+<p class="me">what is 48 + 17?</p><p class="it">65.</p>
+<p class="me">what is the capital of peru?</p><p class="it">I can’t answer that well. Nobody trained me on the wide world. If you can turn it into something to look at, though, I can probably film it.</p></div>
+<h2>How it was made</h2>
+<ol><li>Write down everything it should be able to say, as plain text: 724 blocks of talk, lessons, stories and film code.</li>
+<li>Give every idea its own lane. Jade has one. So does snow.</li>
+<li>Describe things as numbers. A creature is 39 of them: leg length, neck, ears, wings. Two animals can be averaged, or one number changed.</li>
+<li>Run a build script that turns all of that into the weights of an ordinary transformer with 9 layers and 36 attention heads.</li></ol>
+<p><a href="technology.html">Technology</a> walks through each step, with a version small enough to read.</p>
+<h2>What it knows</h2>
+<ul><li>161 creatures, 62 materials, 17 places, 14 kinds of light and 16 actions</li><li>21 extras such as rain and lanterns, and 5 kinds of simulated cloth</li><li>About 350 short lessons on three.js, code, math, machine learning, art, film, nature and people</li><li>Stories with two characters, a want, a fear and six parts</li></ul>
+<h2>Results</h2>
+<div class="scroll"><table><thead><tr><th>Test</th><th>Score</th></tr></thead><tbody>
+<tr><td>Questions on what it should know, first try</td><td class="num">22 / 30<progress value="22" max="30" aria-hidden="true"></progress></td></tr>
+<tr><td>Says so when it doesn’t know</td><td class="num">8 / 8<progress value="8" max="8" aria-hidden="true"></progress></td></tr>
+<tr><td>Remembers a name later in the chat</td><td class="num">5 / 5<progress value="5" max="5" aria-hidden="true"></progress></td></tr>
+<tr><td>Keeps small talk short</td><td class="num">9 / 10<progress value="9" max="10" aria-hidden="true"></progress></td></tr>
+<tr><td>Films that are complete, readable and on subject</td><td class="num">5 / 5<progress value="5" max="5" aria-hidden="true"></progress></td></tr>
+<tr><td>Edits that change the film and keep the subject</td><td class="num">5 / 5<progress value="5" max="5" aria-hidden="true"></progress></td></tr>
+<tr><td>Arithmetic, small numbers</td><td class="num">60 / 60<progress value="60" max="60" aria-hidden="true"></progress></td></tr>
+<tr><td>Arithmetic, full range up to 999</td><td class="num">90 / 157<progress value="90" max="157" aria-hidden="true"></progress></td></tr>
+</tbody></table></div>
+<p>22 out of 30 is the fair number for knowledge. After fixing the misses it scored 30, but the questions were written before the first run, so the first run is the honest one. Expect roughly one miss in four on a question it wasn’t prepared for.</p>
+<p>Perplexity, a measure of how surprised a model is by text, is 1.04 on its own answers and about 10<sup>130</sup> on ordinary English. That is not a typo. It gives almost no chance to any sentence that wasn’t built into it.</p>
+<h2>What it can’t do</h2>
+<ul><li><b>It’s not a general AI.</b> Outside what it holds, it says so or gives a loosely related answer.</li>
+<li><b>It doesn’t invent code.</b> The big code blocks are stored in the weights. It picks, fills in and combines them.</li>
+<li><b>It films one scene, not a whole story.</b> The story has six parts, but the film shows its characters in one place.</li>
+<li><b>Only the lead can be restyled.</b> A second character keeps its natural size and color.</li>
+<li><b>Big sums go wrong.</b> Multiplying fails when the two numbers add up to more than 200.</li>
+<li><b>Hand-set scores do the choosing.</b> The rules sit inside the weights, but they are still rules we wrote.</li>
+<li><b>Motion is less tested than stills.</b> Films were checked as still frames, not for frame rate on a real graphics card.</li></ul>
+<h2>Credits</h2>
+<p>The knowledge, film code and weights were made with Claude. Two outside sources were used for vocabulary only: <a href="https://wordnet.princeton.edu/">WordNet 3.0</a>, copyright 2006 by Princeton University, and <a href="https://github.com/rspeer/wordfreq">wordfreq</a> by Robyn Speer, whose data is shared under CC BY-SA 4.0.</p>
+</div>
+</main>
+</body>
+</html>

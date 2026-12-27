@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self'; style-src 'self'; font-src 'self'; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../../src/secure.js"></script>
+<title>Post title | WVY Research</title>
+<meta name="description" content="One sentence that says what happened.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://wvyworld.com/research/blog/_template">
+<meta property="og:title" content="Post title">
+<meta property="og:description" content="One sentence that says what happened.">
+<meta property="og:image" content="https://wvyworld.com/img/share.jpg">
+<meta property="og:url" content="https://wvyworld.com/research/blog/_template">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../img/icon.png">
+<link rel="apple-touch-icon" href="../../img/icon.png">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#191919">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="preload" as="font" type="font/woff2" href="../../vendor/fonts/hanken-grotesk.woff2" crossorigin>
+<link rel="stylesheet" href="../../css/fonts.css">
+<link rel="stylesheet" href="../../css/research.css">
+</head>
+<body>
+<script src="../../src/research/site.js"></script>
+<main class="article">
+<!-- HOW TO ADD A POST
+     1. Copy this file and give it a short name, like new-model.html. Leave out the underscore.
+     2. Change the title and the one sentence in three places at the top (title, description, og:) and in the header below.
+        Take out the line that says noindex.
+     3. Write between <div class="body"> and </div>. h2 is a heading, p is a paragraph.
+     4. Open src/research/site.js and add one line at the top of POSTS. The date and kind come from there. -->
+<header><p class="kind" data-post></p><h1>Post title</h1><p class="lede">One sentence that says what happened.</p></header>
+<nav class="toc" aria-label="On this page"></nav>
+<div class="body">
+<h2>What happened</h2>
+<p>Start with the news.</p>
+<h2>What broke</h2>
+<p>Say what didn’t work, with the number.</p>
+<!-- a picture:  <figure><img src="../../img/research/name.webp" width="1600" height="900" alt="What it shows"><figcaption>Caption.</figcaption></figure>
+     some code:  <div class="code"><pre tabindex="0">code here</pre></div>
+     a button:   <div class="actions"><a class="button" href="https://...">Try it</a></div> -->
+</div>
+</main>
+</body>
+</html>

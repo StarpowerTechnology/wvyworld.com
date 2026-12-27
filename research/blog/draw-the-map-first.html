@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self'; style-src 'self'; font-src 'self'; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../../src/secure.js"></script>
+<title>Draw the map first | WVY Research</title>
+<meta name="description" content="Empty-56M is 56 million zeros and a plan for where everything goes.">
+<link rel="canonical" href="https://wvyworld.com/research/blog/draw-the-map-first">
+<meta property="og:title" content="Draw the map first">
+<meta property="og:description" content="Empty-56M is 56 million zeros and a plan for where everything goes.">
+<meta property="og:image" content="https://wvyworld.com/img/share.jpg">
+<meta property="og:url" content="https://wvyworld.com/research/blog/draw-the-map-first">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../img/icon.png">
+<link rel="apple-touch-icon" href="../../img/icon.png">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#191919">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="preload" as="font" type="font/woff2" href="../../vendor/fonts/hanken-grotesk.woff2" crossorigin>
+<link rel="stylesheet" href="../../css/fonts.css">
+<link rel="stylesheet" href="../../css/research.css">
+</head>
+<body>
+<script src="../../src/research/site.js"></script>
+<main class="article">
+<header><p class="kind" data-post></p><h1>Draw the map first</h1><p class="lede">Empty-56M is 56 million zeros and a plan for where everything goes.</p></header>
+<nav class="toc" aria-label="On this page"></nav>
+<div class="body">
+<h2>Why publish an empty model</h2>
+<p>The first time we built a model by hand, we gave an AI the references, the size and the context window, and let it decide the layout. It worked, but the layout wasn’t ours.</p>
+<p>So this time the map comes first. Empty-56M-1B-Context is a Llama-shaped model with every weight at zero, plus a list of 365 ideas and the exact lane each one will live on.</p>
+<h2>What’s on the map</h2>
+<p>Eleven neighborhoods, 47 blocks. Music has the most land, with 75 lanes. 3D and animation has 60 and Film has 54. A small neighborhood called Sound to picture sits between them, for connections like bass to camera shake. One lane is saved for knowing what it doesn’t know.</p>
+<p>147 lanes are left open for ideas that come later.</p>
+<h2>The first four roads</h2>
+<p>To check that the land can hold anything, we placed eight words and four connections. Phrygian turns on dark. Lydian turns on dreamy. The 808 turns on handheld, and the hi-hat turns on strobes. That took 1,044 weights, and 1,024 of those only switch the power on.</p>
+<p>It’s a proof, not a smart model. The model itself is still blank.</p>
+<h2>About the 1B</h2>
+<p>The billion-token context is a setting. We have tested a few tokens, some at the far end. Filling it would take about 24.6 TB of memory for the cache alone, so please don’t read it as a claim.</p>
+<h2>Make your own</h2>
+<p>Change the neighborhoods to what you know. Cooking, skating, sewing, anything with parts that connect. The steps are on the <a href="../empty-56m.html">blueprint page</a>, and if you build something, bring it to the <a href="https://discord.gg/GFBadvXq">Discord</a>.</p>
+</div>
+</main>
+</body>
+</html>

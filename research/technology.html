@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self'; style-src 'self'; font-src 'self'; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../src/secure.js"></script>
+<title>How to set a weight by hand | WVY Research</title>
+<meta name="description" content="Lanes, roads, places and votes: how a transformer can chat and write films without any training.">
+<link rel="canonical" href="https://wvyworld.com/research/technology">
+<meta property="og:title" content="How to set a weight by hand">
+<meta property="og:description" content="Lanes, roads, places and votes: how a transformer can chat and write films without any training.">
+<meta property="og:image" content="https://wvyworld.com/img/share.jpg">
+<meta property="og:url" content="https://wvyworld.com/research/technology">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../img/icon.png">
+<link rel="apple-touch-icon" href="../img/icon.png">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#191919">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="preload" as="font" type="font/woff2" href="../vendor/fonts/hanken-grotesk.woff2" crossorigin>
+<link rel="stylesheet" href="../css/fonts.css">
+<link rel="stylesheet" href="../css/research.css">
+</head>
+<body>
+<script src="../src/research/site.js"></script>
+<main class="article">
+<header><p class="kind">Technology</p><h1>How to set a weight by hand</h1><p class="lede">A language model is a stack of number tables. Training fills them in by trial and error. You can also work out what each number should be.</p></header>
+<nav class="toc" aria-label="On this page"></nav>
+<div class="body">
+<h2>Lanes</h2>
+<p>Inside a language model, every word becomes a long row of numbers. In a trained model, a single number in that row usually means nothing by itself. We give each one a name and one meaning, and call it a lane.</p>
+<p>SuperWVY has 126,456 lanes, with names like <code>mat.jade</code> or <code>at.film</code>. When the word jade comes in, its lane switches on. A weight is then a sentence you can read: if this lane is on, add this much to that lane.</p>
+<h2>Roads</h2>
+<p>A neuron listens to some lanes and speaks into others. That makes one neuron a road between two ideas. This is a whole road in the blueprint model:</p>
+<div class="code"><pre tabindex="0">gate_proj.weight[neuron, phrygian] = 1.0   # listen to this idea
+up_proj.weight[neuron, phrygian] = 1.0
+down_proj.weight[dark, neuron] = 4.0       # turn on that one</pre></div>
+<p>Say phrygian, and the model answers dark. No examples, no loss, no gradients.</p>
+<h2>From lanes to sentences</h2>
+<p>Four patterns turn lanes into a model that writes.</p>
+<ol>
+<li><b>Places.</b> Everything the model can say is split into blocks. Each spot in each block gets one neuron, which turns on only there and votes for the next token.</li>
+<li><b>Slots.</b> Some spots are open. They vote for a family, such as any animal. Attention looks back at your message and adds votes for the right one.</li>
+<li><b>Openers.</b> After your turn, each block gets a score from the ideas heard in your message. The best score starts talking.</li>
+<li><b>Plans.</b> Before a long film, the model writes one line it can read back, like “a jade fox in the snow at night”. Slots thousands of tokens later look at that line, so the film stays in agreement with itself.</li>
+</ol>
+<p>All of it runs as an ordinary transformer. The model predicts one token, that token joins the text, and it runs again.</p>
+<h2>What each layer does</h2>
+<p>A layer can only use what earlier layers worked out. These are SuperWVY’s nine.</p>
+<div class="scroll"><table><thead><tr><th>Layer</th><th>Job</th></tr></thead><tbody>
+<tr><td class="num">0</td><td>Marks the signposts: block starts, turns and words</td></tr>
+<tr><td class="num">1</td><td>Works out where it is: which block, how far in, whose turn, which word came before</td></tr>
+<tr><td class="num">2</td><td>Reads spelling, and holds one neuron for every place it can write</td></tr>
+<tr><td class="num">3</td><td>Decides which noun a word belongs to</td></tr>
+<tr><td class="num">4</td><td>Lets nouns collect their adjectives, and mixes two animals by averaging their numbers</td></tr>
+<tr><td class="num">5</td><td>Looks back at your message, its own plan, the last film and what it already said</td></tr>
+<tr><td class="num">6</td><td>Looks back a second time, for facts that need layer 5 first</td></tr>
+<tr><td class="num">7</td><td>Finishes arithmetic and character swaps</td></tr>
+<tr><td class="num">8</td><td>Turns the results into final votes</td></tr>
+</tbody></table></div>
+<h2>Votes</h2>
+<p>Every decision is a vote on one scale, so you can always tell who wins and why. A gap of 20 always wins. Equal scores share the chance, which is where variety comes from.</p>
+<div class="scroll"><table><thead><tr><th>Vote</th><th>Size</th></tr></thead><tbody>
+<tr><td>The fixed next token, or membership of the slot’s family</td><td class="num">+4000</td></tr>
+<tr><td>You asked for it in this message</td><td class="num">+150</td></tr>
+<tr><td>It was in the film before, which is what makes edits stick</td><td class="num">+70</td></tr>
+<tr><td>You said no, without or remove</td><td class="num">−400</td></tr>
+<tr><td>Default taste, such as fur for a fox</td><td class="num">about −4 to +9</td></tr>
+</tbody></table></div>
+<h2>Try the smallest version</h2>
+<p>This is a complete language model with 816 weights. It needs only numpy. It knows foxes, owls, jade and gold, and it says so when you ask for anything else.</p>
+<div class="code"><pre tabindex="0"># The smallest calculated-weights language model from WVY Research: 816 weights, no training. Needs only numpy.
+#   pip install numpy
+#   python smallest.py
+import numpy as np
+
+G, S = 2.0**19, 4000.0                      # gate strength, score of the right token
+lanes, vocab, E, U, N, H = {}, {}, {}, {}, {}, {}
+lane = lambda n: lanes.setdefault(n, len(lanes))
+tok = lambda s: vocab.setdefault(s, len(vocab))
+
+def add(table, t, row):
+    for k, w in row.items():
+        lane(k); table.setdefault(t, {})[k] = table.get(t, {}).get(k, 0) + w
+
+embed, out = (lambda t, r: add(E, t, r)), (lambda t, r: add(U, t, r))
+
+def neuron(L, ins, bias, outs):             # ReLU(sum(ins) + bias) is added to outs
+    [lane(k) for k in (*ins, *outs)]
+    N.setdefault(L, []).append((ins, bias, outs))
+
+def head(L, q, k, v):                       # q and k: one row per dimension. v: {from lane: (to lane, weight)}
+    [lane(n) for r in (*q, *k, v) for n in r] + [lane(o) for o, _ in v.values()]
+    H.setdefault(L, []).append((q, k, v))
+
+# 1. what it can say: blocks of fixed text, {slots}, and what may follow
+blocks = {
+    "hi":   ("Hey. Give me an animal.", "end"),
+    "film": ("Here is a{mat}{subj}.", "end"),
+    "huh":  ("I only know foxes, owls, jade and gold.", "end"),
+}
+openers = {"hi": {"nw.i.hi": 80}, "film": {"nw.any.subj": 60}, "huh": {"one": 20}}
+
+BOS, USER, BOT, END = map(tok, ["&lt;bos&gt;", "&lt;user&gt;", "&lt;bot&gt;", "&lt;end&gt;"])
+embed(BOS, {"bos": 1}); embed(USER, {"mark": 1, "isU": 1}); embed(BOT, {"mark": 1, "hd": 1, "h.open": 1})
+
+# 2. what words mean: the same token carries the idea in and gets the vote out
+for role, words in {"subj": ["fox", "owl"], "mat": ["jade", "gold"]}.items():
+    for w in words:
+        t = tok(" " + w)
+        embed(t, {f"{role}.{w}": 1, f"is.{role}": 1, f"any.{role}": 1})
+        out(t, {f"uv.{role}.{w}": 150, f"fam.{role}": S})
+for w in ["hi", "hey"]: embed(tok(" " + w), {"i.hi": 1})
+for w in ["make", "a", "me"]: tok(" " + w)
+
+# 3. lay every block out as (block, offset) -&gt; next token
+states = [("open", 0, {"fam.open": 1})]
+for name, (text, nxt) in blocks.items():
+    h = tok(f"&lt;|{name}|&gt;"); embed(h, {"hd": 1, f"h.{name}": 1}); out(h, {"fam.open": S, **openers[name]})
+    o = 0
+    for i, part in enumerate(text.replace("}", "{").split("{")):
+        for piece in ([part] if i % 2 else list(part)):
+            if i % 2: states.append((name, o, {f"fam.{piece}": 1, f"wU.{piece}": 1}))
+            else:
+                t = tok(piece); lane(f"nx.{t}"); states.append((name, o, {f"nx.{t}": 1})); out(t, {f"nx.{t}": S})
+            o += 1
+    states.append((name, o, {f"nx.{END}": 1}))
+out(END, {f"nx.{END}": S})
+
+# layer 0: a neuron copies the position, but only on signposts
+for f in ["hd", "mark"]: neuron(0, {"pos": 1, f: G}, -G, {"p." + f: 1})
+# layer 1: the latest signpost wins. which block am I in, how far, and who is talking
+names = ["open", *blocks]
+head(1, [{"one": 400}, {"one": 40}], [{"p.hd": 1}, {"bos": 1}],
+     {**{f"h.{n}": (f"at.{n}", 1) for n in names}, "pos": ("off", -1)})
+head(1, [{"one": 400}, {"one": 40}], [{"p.mark": 1}, {"bos": 1}], {"isU": ("user", 1)})
+for k in range(max(o for _, o, _ in states) + 1):   # three ramps make a bump: o.k is 1 only when off == k
+    for d, w in ((-1, 1), (0, -2), (1, 1)): neuron(1, {"off": 1}, -(k + d), {f"o.{k}": w})
+# layer 2: one neuron for each place in everything it can write
+for h, o, outs in states: neuron(2, {f"at.{h}": 1, f"o.{o}": 1}, -1, outs)
+for r in ["subj", "mat"]: neuron(2, {"is." + r: 1, "user": 1}, -1, {"k." + r: 1})
+neuron(2, {"user": 1}, 0, {"uc": 1})
+# layer 3: look back at the message. an open slot finds its word, and all ideas are gathered for the opener
+for r in ["subj", "mat"]:
+    head(3, [{"wU." + r: 4000}, {"one": 40}], [{"k." + r: 1}, {"bos": 1}],
+         {n: ("uv." + n, 1) for n in list(lanes) if n.startswith(r + ".")})
+ideas = [n for n in list(lanes) if n.startswith(("i.", "any."))]
+head(3, [{"one": 200}, {"one": 60}], [{"uc": 1}, {"bos": 1}], {n: ("m." + n, 1) for n in ideas})
+for n in ideas:                             # "was it there at all": clamp(60 * average) to 0..1
+    neuron(3, {"m." + n: 60}, 0, {"nw." + n: 1}); neuron(3, {"m." + n: 60}, -1, {"nw." + n: -1})
+
+# 4. turn the names into matrices. from here on it is an ordinary transformer
+D = len(lanes)
+def mat(rows):
+    M = np.zeros((len(rows), D))
+    for i, r in enumerate(rows):
+        for k, w in r.items(): M[i, lane(k)] += w
+    return M
+W_E, W_U = (mat([T.get(t, {}) for t in range(len(vocab))]) for T in (E, U))
+heads = {L: [(mat(q), mat(k), mat([{a: 1} for a in v]), mat([{b: w} for b, w in v.values()])) for q, k, v in hs]
+         for L, hs in H.items()}
+ffn = {L: (mat([n[0] for n in ns]), np.array([n[1] for n in ns]), mat([n[2] for n in ns])) for L, ns in N.items()}
+
+def forward(ids):
+    x = W_E[ids]
+    x[:, lane("one")] += 1
+    for p in ("pos", "off"): x[:, lane(p)] += np.arange(len(ids))   # position goes in as a plain number
+    for L in range(4):
+        new = 0
+        for q, k, v, o in heads.get(L, []):
+            s = (x @ q.T) @ (x @ k.T).T
+            s[np.triu_indices(len(ids), 1)] = -np.inf
+            a = np.exp(s - s.max(1, keepdims=True)); a /= a.sum(1, keepdims=True)
+            new = new + a @ (x @ v.T) @ o
+        x = x + new
+        i, b, o = ffn.get(L, (np.zeros((0, D)), np.zeros(0), np.zeros((0, D))))
+        x = x + np.maximum(x @ i.T + b, 0) @ o
+    return x[-1] @ W_U.T
+
+text = {t: s for s, t in vocab.items()}
+def chat(message, rng=np.random.default_rng(0)):
+    ids = [BOS, USER, *[vocab[" " + w] for w in message.split()], BOT]; said = ""
+    while len(ids) &lt; 200:
+        y = forward(ids); p = np.exp(y - y.max()); t = int(rng.choice(len(p), p=p / p.sum()))
+        if t == END: return said
+        ids.append(t); said += "" if text[t].startswith("&lt;") else text[t]
+    return said
+
+if __name__ == "__main__":
+    for m in ["hi", "make me a jade fox", "make a gold owl", "make a fox", "make a"]: print(f"{m} -&gt; {chat(m)}")
+    parts = [W_E, W_U, *(m for hs in heads.values() for h in hs for m in h), *(m for f in ffn.values() for m in f)]
+    print(sum(np.count_nonzero(m) for m in parts), "weights")</pre></div>
+<p>It prints this. We ran it again on December 27 to be sure.</p>
+<div class="code"><pre tabindex="0">hi -&gt; Hey. Give me an animal.
+make me a jade fox -&gt; Here is a jade fox.
+make a gold owl -&gt; Here is a gold owl.
+make a fox -&gt; Here is a gold fox.
+make a -&gt; I only know foxes, owls, jade and gold.
+816 weights</pre></div>
+<p><a href="files/smallest.py" download>Download smallest.py</a></p>
+<h2>Trained or placed</h2>
+<p>We do both. They are good at different things.</p>
+<div class="scroll"><table><thead><tr><th></th><th>Trained</th><th>Placed</th></tr></thead><tbody>
+<tr><th scope="row">Where the weights come from</th><td>Examples and many small corrections</td><td>Written rules and a build script</td></tr>
+<tr><th scope="row">Can you read them</th><td>Rarely</td><td>Yes, each has a name</td></tr>
+<tr><th scope="row">New wording</th><td>Often copes</td><td>Only words it was given, plus close spellings</td></tr>
+<tr><th scope="row">Fixing a mistake</th><td>More data, more training</td><td>Find the road and change it</td></tr>
+<tr><th scope="row">What it costs</th><td>Data and compute</td><td>Writing everything down</td></tr>
+<tr><th scope="row">Ours</th><td>WVY-23M, WVY-3D-23m, WVY-Cartoon-14m</td><td>SuperWVY, Empty-56M</td></tr>
+</tbody></table></div>
+<h2>How we test</h2>
+<ul>
+<li><b>New questions.</b> We write them before looking at the score, and report that first score.</li>
+<li><b>Full range.</b> If we say numbers up to 999, we test up to 999.</li>
+<li><b>Held-out pairs.</b> For trained models, we hide whole combinations and check whether the model can still build them.</li>
+<li><b>Dead lanes.</b> We list lanes that something reads and nothing writes. Each one is a typo.</li>
+<li><b>Real output.</b> We run the code a model writes and look at the frames.</li>
+</ul>
+<h2>Others on this road</h2>
+<p>Setting weights by hand isn’t new. <a href="https://github.com/google-deepmind/tracr">Tracr</a> turns small programs into transformer weights, and <a href="https://huggingface.co/Leejh123e/WP-LLM">WP-LLM</a> is a small-talk bot with programmed weights. What we’re adding is the map: decide where everything lives first, then build.</p>
+<div class="actions"><a class="button" href="empty-56m.html">Start from the blueprint</a></div>
+</div>
+</main>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self'; style-src 'self'; font-src 'self'; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../../src/secure.js"></script>
+<title>A chat model nobody trained | WVY Research</title>
+<meta name="description" content="SuperWVY is live in the chat. What it gets right, and the sums it got wrong.">
+<link rel="canonical" href="https://wvyworld.com/research/blog/a-chat-model-nobody-trained">
+<meta property="og:title" content="A chat model nobody trained">
+<meta property="og:description" content="SuperWVY is live in the chat. What it gets right, and the sums it got wrong.">
+<meta property="og:image" content="https://wvyworld.com/img/share.jpg">
+<meta property="og:url" content="https://wvyworld.com/research/blog/a-chat-model-nobody-trained">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../img/icon.png">
+<link rel="apple-touch-icon" href="../../img/icon.png">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#191919">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="preload" as="font" type="font/woff2" href="../../vendor/fonts/hanken-grotesk.woff2" crossorigin>
+<link rel="stylesheet" href="../../css/fonts.css">
+<link rel="stylesheet" href="../../css/research.css">
+</head>
+<body>
+<script src="../../src/research/site.js"></script>
+<main class="article">
+<header><p class="kind" data-post></p><h1>A chat model nobody trained</h1><p class="lede">SuperWVY is live in the chat. What it gets right, and the sums it got wrong.</p></header>
+<nav class="toc" aria-label="On this page"></nav>
+<div class="body">
+<h2>What it is</h2>
+<p>SuperWVY-56B-Zero-1M is now the first model you meet in <a href="../../chat.html">WVY Chat</a>. It tells stories, gives short lessons and writes three.js films, and all of it runs in your browser tab.</p>
+<p>It was never trained. There was no data set, no loss and no gradients. We wrote down what it should know, and a script worked out the weights. 1,091,646 of them do something. The 56B in the name counts the zeros.</p>
+<h2>What holds up</h2>
+<p>Edits. Ask for a jade fox, then say “give it wings”, then “swap the fox for a wolf”. Each step keeps what came before, because things from the last film get a vote of their own: +70, against +150 for what you just asked for. In testing, 5 of 5 edits kept the subject.</p>
+<p>It also knows when it’s lost. On 8 questions outside its knowledge, it said so 8 times.</p>
+<h2>What went wrong</h2>
+<p>Arithmetic looked finished. It passed 60 of 60 sums on small numbers. Then we ran the full range it claims, up to 999, and it got 90 of 157.</p>
+<p>The cause was two sizes set too small. One was the ramp that builds squares, which multiplying depends on, and it stopped before the largest answers. The other was a gate that has to be stronger than any number passing through it, and wasn’t. We left the score on the page instead of the 60.</p>
+<h2>What we took from it</h2>
+<ul><li>Test up to the limit you claim, not up to where it works.</li><li>Report the first score. It got 22 of 30 on knowledge questions before any fixes and 30 of 30 after. Only the 22 tells you about the next question.</li><li>A wrong answer in a placed model has an address. We could name the two parts that broke the sums, which is the whole reason to build this way.</li></ul>
+<div class="actions"><a class="button" href="../superwvy.html">The full write-up</a><a class="button plain" href="../../chat.html">Talk to it</a></div>
+</div>
+</main>
+</body>
+</html>

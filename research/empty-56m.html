@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self'; style-src 'self'; font-src 'self'; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../src/secure.js"></script>
+<title>Empty-56M-1B-Context | WVY Research</title>
+<meta name="description" content="An empty language model with a finished map: 56 million zeros, 365 named ideas and seven steps to build your own.">
+<link rel="canonical" href="https://wvyworld.com/research/empty-56m">
+<meta property="og:title" content="Empty-56M-1B-Context">
+<meta property="og:description" content="An empty language model with a finished map: 56 million zeros, 365 named ideas and seven steps to build your own.">
+<meta property="og:image" content="https://wvyworld.com/img/share.jpg">
+<meta property="og:url" content="https://wvyworld.com/research/empty-56m">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../img/icon.png">
+<link rel="apple-touch-icon" href="../img/icon.png">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#191919">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="preload" as="font" type="font/woff2" href="../vendor/fonts/hanken-grotesk.woff2" crossorigin>
+<link rel="stylesheet" href="../css/fonts.css">
+<link rel="stylesheet" href="../css/research.css">
+</head>
+<body>
+<script src="../src/research/site.js"></script>
+<main class="article">
+<header><p class="kind">Blueprint, December 2026</p><h1>Empty-56M-1B-Context</h1><p class="lede">A blank mind with a city plan. The land is mapped out and nothing is built on it yet. You decide what it knows and where that knowledge lives.</p><div class="actions"><a class="button" href="https://huggingface.co/StarpowerTechnology/Empty-56M-1B-Context">Download the model</a><a class="button plain" href="https://huggingface.co/StarpowerTechnology/Empty-56M-1B-Context/blob/main/map.json">Get map.json</a></div></header>
+<dl class="facts"><div><dt>56,000,000</dt><dd>weights, all zero</dd></div><div><dt>365</dt><dd>ideas with an address, in 47 blocks</dd></div><div><dt>147</dt><dd>lanes left as open land</dd></div><div><dt>1 billion</dt><dd>token context setting, not yet filled</dd></div></dl>
+<nav class="toc" aria-label="On this page"></nav>
+<div class="body">
+<h2>Read the map</h2>
+<p>Every word in this model becomes a row of 512 numbers, called lanes. Each lane has one meaning and an address.</p>
+<div class="scroll"><table><thead><tr><th>In the city</th><th>In the model</th></tr></thead><tbody>
+<tr><th scope="row">Lot</th><td>One idea on its own lane. Phrygian has a lane. So does the 808</td></tr>
+<tr><th scope="row">Block</th><td>Lanes for related ideas, side by side</td></tr>
+<tr><th scope="row">Neighborhood</th><td>A group of blocks, with its own columns of neurons</td></tr>
+<tr><th scope="row">Road</th><td>A neuron that connects one idea to another</td></tr>
+<tr><th scope="row">Floors</th><td>The 12 layers. A signal goes in at the bottom and out at the top</td></tr>
+</tbody></table></div>
+<h2>Build your own</h2>
+<p>The map below is ours: film, music, cameras, light, 3D. Yours can be anything.</p>
+<ol><li><b>List what it should know.</b> Be specific. Not “music” but “Phrygian, 808s, hi-hat rolls”.</li>
+<li><b>Group it.</b> Things that belong together become a block. Blocks become a neighborhood.</li>
+<li><b>Give every idea an address.</b> One idea, one lane. Leave open land for later.</li>
+<li><b>Show references.</b> Collect real examples of what you want: art, scenes, beats, code, notes. Turn them into facts or numbers you can write down, such as a color, a leg length or a tempo.</li>
+<li><b>Place it.</b> Give the idea a word, so the model can hear it and say it.</li>
+<li><b>Build the roads.</b> Knowledge by itself just sits there. The connections make it useful: Phrygian to dark, bass to camera shake.</li>
+<li><b>Test every piece before you add the next.</b> If something is wrong, you know which road to fix.</li></ol>
+<h2>You direct, a language model builds</h2>
+<p>You don’t have to write the weights yourself. Show an AI model your references, say what you want and where it goes, and it writes the script that sets the numbers. You can start with something like this:</p>
+<div class="code wrap"><pre tabindex="0">Here is map.json. Use these references. Put what you learn about lighting in the Lighting neighborhood, one idea per lane. Then connect it to Mood. Don't train anything. Write a script that sets the weights, and test each connection.</pre></div>
+<h2>The first four roads</h2>
+<p>The download includes a script that places the first ideas and connects them.</p>
+<div class="code"><pre tabindex="0">hf download StarpowerTechnology/Empty-56M-1B-Context --local-dir Empty-56M
+cd Empty-56M
+pip install torch transformers safetensors
+python place.py</pre></div>
+<div class="code"><pre tabindex="0">phrygian -&gt; dark
+lydian -&gt; dreamy
+808 -&gt; handheld
+hi-hat -&gt; strobes
+1,044 of 56,000,000 weights placed</pre></div>
+<p>8 weights give the words an address, 12 build the roads, and the other 1,024 switch the power on so a signal can get through. The result is saved in its own folder, and the main model stays blank.</p>
+</div>
+<section class="wide"><h2>The whole city</h2><p class="kind">All 365 lots, by neighborhood. Lanes 365 to 511 are free.</p><br><div class="city" data-city></div></section>
+<div class="body">
+<h2>What it can’t do</h2>
+<ul><li><b>It’s blank.</b> It says nothing useful until you build on it. It doesn’t have a tokenizer yet.</li>
+<li><b>Four roads are a proof, not a smart model.</b> It takes a lot of placed knowledge to get something that can hold a conversation or write a scene.</li>
+<li><b>You trade room for order.</b> One idea per lane holds less than a trained model of the same size, but you can read it and fix it.</li>
+<li><b>The lanes run out.</b> For more than 512 ideas you need a wider model, or ideas made from combinations of lanes.</li>
+<li><b>It can’t be trained from here.</b> With every weight at zero, the training signal is zero too.</li>
+<li><b>The 1B context is a setting.</b> It has been tested with a few tokens, some placed at the far end. Filling it would take about 24.6 TB of memory for the cache alone.</li></ul>
+<h2>Specs</h2>
+<div class="scroll"><table><tbody>
+<tr><th scope="row">Architecture</th><td>Llama: 12 layers, 512 lanes, 8 heads, 1,536 neurons per layer</td></tr>
+<tr><th scope="row">Word slots</th><td>29,478</td></tr>
+<tr><th scope="row">Format</th><td>safetensors, fp16, 112 MB</td></tr>
+<tr><th scope="row">Files</th><td>The blank weights, <code>map.json</code>, a map to open in your browser, <code>place.py</code>, and <code>make_blank.py</code>, which rebuilds the zeros from nothing</td></tr>
+</tbody></table></div>
+</div>
+</main>
+<script src="../src/research/lanes.js"></script>
+</body>
+</html>

@@ -21,7 +21,7 @@ class Model{
  // the hidden state: remember which entries are in use, so the rest never has to be visited
  put(i,v){if(!this.on[i]){this.on[i]=1;this.live.push(i)}this.x[i]+=v}
  reset(){this.n=0;this.cache=this.L.map(l=>l.heads.map(()=>({n:0,p:new Int32Array(65),d:new Uint16Array(256),w:new Float64Array(256),vals:[],zero:0,zv:new Map})))}
- // one token through every layer. returns a score for each token in the vocabulary
+ // one token through every layer. returns a score for each token in the vocabulary. set .fire to a list and every neuron that fires is written into it, as layer and number (research/intelligence.html)
  forward(tok,want=true){const x=this.x,p=this.n++,live=this.live;for(const i of live){x[i]=0;this.on[i]=0}live.length=0;const E=this.E,P=this.P;for(let e=E.p[tok];e<E.p[tok+1];e++)this.put(E.i[e],E.w[e])
   for(let r=0;r<3;r++)for(let e=P.p[r];e<P.p[r+1];e++)this.put(P.i[e],P.w[e]*(r==0?1:r==1?p:p*p))
   this.L.forEach((l,li)=>{const add=[];l.heads.forEach((h,hi)=>{const c=this.cache[li][hi],q=h.qv,k=[],v=[];
@@ -37,7 +37,7 @@ class Model{
    // feed forward: only neurons that receive something, or have a positive bias, can fire
    const A=l.act,I=l.inn,hit=[];for(let n=live.length,z=0;z<n;z++){const j=live[z],v=x[j];if(v)for(let e=I.p[j];e<I.p[j+1];e++){const u=I.i[e];if(A[u]===0)hit.push(u);A[u]+=I.w[e]*v||1e-300}}
    if(!l.pos)l.pos=[...l.bias.keys()].filter(i=>l.bias[i]>0);for(const u of l.pos)if(A[u]===0){hit.push(u);A[u]=1e-300}
-   const O=l.out;for(const u of hit){const a=A[u]+l.bias[u];A[u]=0;if(a>this.cfg.activation_floor)for(let e=O.p[u];e<O.p[u+1];e++)this.put(O.i[e],O.w[e]*a)}})
+   const O=l.out;for(const u of hit){const a=A[u]+l.bias[u];A[u]=0;if(a>this.cfg.activation_floor&&this.fire)this.fire.push(li,u);if(a>this.cfg.activation_floor)for(let e=O.p[u];e<O.p[u+1];e++)this.put(O.i[e],O.w[e]*a)}})
   if(!want)return null;const U=this.U,y=this.y||(this.y=new Float64Array(this.V)),hot=this.hot||(this.hot=[]);for(const i of hot)y[i]=0;hot.length=0;for(const j of live){const v=x[j];if(v)for(let e=U.p[j];e<U.p[j+1];e++){const i=U.i[e];if(y[i]===0)hot.push(i);y[i]+=U.w[e]*v||1e-300}}return y}
  // softmax, then one draw. tokens with no score at all share zero
  // temperature: its choices are mostly exact ties far above everything else, so dividing the scores by it would change nothing.

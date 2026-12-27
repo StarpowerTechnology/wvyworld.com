@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self'; style-src 'self'; font-src 'self'; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../src/secure.js"></script>
+<title>WVY Research</title>
+<meta name="description" content="Small models for film, 3D and music, with every connection placed on purpose. How they work, what they can do, and where they fall short.">
+<link rel="canonical" href="https://wvyworld.com/research/">
+<meta property="og:title" content="WVY Research">
+<meta property="og:description" content="Small models for film, 3D and music, with every connection placed on purpose. How they work, what they can do, and where they fall short.">
+<meta property="og:image" content="https://wvyworld.com/img/share.jpg">
+<meta property="og:url" content="https://wvyworld.com/research/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../img/icon.png">
+<link rel="apple-touch-icon" href="../img/icon.png">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#191919">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="preload" as="font" type="font/woff2" href="../vendor/fonts/hanken-grotesk.woff2" crossorigin>
+<link rel="stylesheet" href="../css/fonts.css">
+<link rel="stylesheet" href="../css/research.css">
+</head>
+<body>
+<script src="../src/research/site.js"></script>
+<main>
+<div class="hero"><h1>Small models for creative work</h1>
+<p>They run on your own device and leave you with something you can edit.</p></div>
+<nav class="cards" aria-label="What we work on">
+<a class="card film" href="film.html"><span class="media"><video src="../img/research/giraffe.mp4" poster="../img/research/giraffe.webp" width="960" height="540" muted loop playsinline preload="none" data-play aria-hidden="true" tabindex="-1"></video></span><h2>Film</h2><p>We work with directors so the model understands film. Video editing comes next.</p></a>
+<a class="card three" href="3d.html"><span class="media"><video src="../img/research/fox.mp4" poster="../img/research/fox.webp" width="960" height="540" muted loop playsinline preload="none" data-play aria-hidden="true" tabindex="-1"></video></span><h2>3D</h2><p>An artist’s style, moved into the model. Watch scenes that SuperWVY made.</p></a>
+<a class="card music" href="music.html"><span class="media"><img src="../img/research/beat.svg" width="640" height="360" alt=""></span><h2>Music</h2><p>Still in process. Experimental electronic, trap, pop, trance and more.</p></a>
+</nav>
+
+<section class="band"><h2 class="huge">Intelligence</h2>
+<div class="trio">
+<div><h3>Sculpted intelligence</h3><p>We make connections directly in the model to transfer capabilities. Nobody trains them in. We decide what connects to what, then set the weight.</p></div>
+<div><h3>Generalizing</h3><p>We look for ways to make one capability work everywhere. Place jade once, and all 161 creatures can be made of it.</p></div>
+<div><h3>No black box</h3><p>We want to understand every connection in the model. We’re sculpting emergence, so we need to see where it comes from.</p></div>
+</div>
+<figure class="wide chart-fig"><div class="scroll" tabindex="0" role="group" aria-label="Every connection in SuperWVY"><div class="chart" data-atlas><div class="plot"><picture><source srcset="../img/research/atlas-dark.webp" media="(prefers-color-scheme:dark)"><img src="../img/research/atlas-light.webp" width="1600" height="1381" alt="A tall chart with a band for each layer. Orange marks move to the right as the layers go down, because each layer writes on fresh lanes. Blue marks show later layers reading what earlier ones wrote." loading="lazy"></picture></div><p class="axis"><span>Lane 0</span><span>Lane 126,455</span></p></div></div>
+<p class="key"><span class="k read">Reads a lane</span><span class="k write">Writes to a lane</span></p>
+<output>Tap or move over the chart to read it.</output>
+<figcaption>Every connection in SuperWVY. Left to right is the lane. Top to bottom is the layer, and inside a layer, each neuron, channel or word piece has its own height. One dot is one weight, 958,132 in all. The other 133,514 are thresholds and position weights, which don’t join a neuron to a lane.</figcaption></figure>
+<div class="actions"><a class="button" href="intelligence.html">See inside the model</a><a class="button plain" href="technology.html">How to set a weight</a></div></section>
+
+<section class="band"><h2>One method, two models</h2>
+<div class="pair">
+<div><h3>SuperWVY-56B-Zero-1M</h3><p class="kind">The prototype</p><p class="big">1,091,646</p><p>weights that do something. The other 56.7 billion slots are zero.</p><p>A chat model that tells stories, teaches and writes three.js films, all in your browser. Nobody trained it. Every weight was calculated from written rules.</p><div class="actions"><a class="button" href="superwvy.html">How it works</a><a class="button plain" href="../chat.html">Talk to it</a></div></div>
+<div><h3>Empty-56M-1B-Context</h3><p class="kind">The blueprint</p><p class="big">56,000,000</p><p>weights, every one of them zero.</p><p>An empty model with a finished city plan. Download it, change the map to what you know, and build your own the same way we build ours.</p><div class="actions"><a class="button" href="empty-56m.html">Build your own</a><a class="button plain" href="https://huggingface.co/StarpowerTechnology/Empty-56M-1B-Context">Download</a></div></div>
+</div></section>
+
+<section class="band"><h2>Latest</h2><ul class="rows" data-posts="3"></ul><div class="actions"><a class="button plain" href="blog/">All posts</a><a class="button plain" href="models.html">Every model</a></div></section>
+
+<section class="band"><div class="guide"><a href="threejs/"><img src="threejs/art/giraffes-at-sunrise.jpg" width="1600" height="900" alt="Two giraffes under an acacia tree at sunrise, below a painted sky, drawn in three.js" loading="lazy"></a><div><h2>Three.js for 3D artists</h2><p>What we learned making the art, written down. Form, light, 44 materials, characters, water, physics, cameras, film stock and explosions. Sixty examples run in the page, and you can change their code and watch what happens.</p><div class="actions"><a class="button" href="threejs/">Open the guide</a></div></div></div></section>
+
+<section class="band"><h2>Join in</h2><div class="links" data-links></div></section>
+</main>
+<script src="../src/research/charts.js"></script>
+</body>
+</html>

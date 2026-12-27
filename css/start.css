@@ -1,28 +1,32 @@
-/* The home page: two halves, the 3D world and the clean chat */
+/* The home page: three doors, the 3D world, the clean chat and the research site */
 * { box-sizing:border-box; margin:0; }
 html, body { height:100%; }
 body { background:#0b0620; color:#fff; font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; color-scheme:dark; }
 h1 { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
-main { display:grid; grid-template-columns:1fr 1fr; min-height:100vh; min-height:100dvh; }
+main { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); min-height:100vh; min-height:100dvh; }
 main>a { position:relative; display:flex; flex-direction:column; min-width:0; overflow:hidden; color:inherit; text-decoration:none; -webkit-tap-highlight-color:transparent; }
 main>a:focus-visible { outline:3px solid #fff; outline-offset:-6px; }
 .words { position:absolute; left:0; right:0; bottom:max(6vh,env(safe-area-inset-bottom)); display:grid; justify-items:center; gap:6px; padding:0 20px; text-align:center; }
-.words strong { font-size:clamp(24px,2.6vw,38px); font-weight:650; letter-spacing:-.02em; line-height:1.15; }
+.words strong { font-size:clamp(23px,2.5vw,38px); font-weight:650; letter-spacing:-.02em; line-height:1.15; }
 .words span { color:#ffffffb8; }
 .words b { margin-top:12px; padding:0 18px; border:1.5px solid #fff; border-radius:999px; background:#000; font-size:14px; font-weight:600; line-height:38px; }
 @media (hover:hover) { main>a:hover b { background:#fff; color:#000; } }
 video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; pointer-events:none; }
 .chat { background:#191919; border-left:1px solid #333; }
-/* a small drawing of the chat window; it sits where the planet sits on the other side */
-.window { position:absolute; left:50%; top:47%; translate:-50% -50%; display:flex; flex-direction:column; gap:12px; width:min(58%,330px); aspect-ratio:1/1.02; padding:22px 18px 16px; border:1px solid #3a3a3a; border-radius:20px; background:#202020; }
-.window i { height:12px; border-radius:6px; background:#3d3d3d; width:82%; } .window .short { width:54%; } .window .me { align-self:flex-end; width:46%; height:32px; margin-bottom:8px; border-radius:14px; background:#343434; }
-.window .bar { position:relative; width:100%; height:44px; margin-top:auto; border:1px solid #4a4a4a; border-radius:16px; background:#2b2b2b; } .window .bar::after { content:""; position:absolute; right:8px; top:8px; width:26px; height:26px; border-radius:50%; background:#eee; }
-/* phones held upright: one above the other */
+/* the star and the book, where the planet sits on the other side. the edge fades, so the film melts into its door */
+video.prop { inset:auto; left:50%; top:46%; translate:-50% -50%; width:min(100%,540px,62vh); height:auto; aspect-ratio:1; mask:linear-gradient(90deg,#0000,#000 2%,#000 98%,#0000) intersect,linear-gradient(#0000,#000 3%,#000 90%,#0000); } .chat video.prop { mask:linear-gradient(90deg,#0000,#000 14%,#000 72%,#0000 98%) intersect,linear-gradient(#0000,#000 8%,#000 92%,#0000); }
+.on-light { display:none; }
+/* research opens a page that is light or dark like the visitor's device, so its door is too */
+.lab { background:#242424; border-left:1px solid #383838; }
+@media (prefers-color-scheme:light) { main>.lab { background:#f3f3f3; color:#171717; border-left-color:#f3f3f3; } .lab .words span { color:#5c5c5c; } .lab .words b { border-color:#171717; background:#171717; color:#fff; } .on-light { display:block; } .on-dark { display:none; } main>.lab:focus-visible { outline-color:#171717; } }
+@media (prefers-color-scheme:light) and (hover:hover) { main>.lab:hover .words b { background:#fff; color:#171717; } }
+/* phones held upright: one above the other, the two lower doors with their picture beside the words */
 @media (max-width:700px) and (orientation:portrait) {
-  main { grid-template-columns:1fr; grid-template-rows:1.25fr 1fr; } .chat { border-left:0; border-top:1px solid #333; }
-  .words { bottom:20px; gap:3px; } .chat .words { bottom:max(20px,env(safe-area-inset-bottom)); } .words b { margin-top:9px; line-height:36px; }
+  main { grid-template-columns:minmax(0,1fr); grid-template-rows:1.5fr 1fr 1fr; } .chat,.lab { border-left:0; border-top:1px solid #333; }
+  .words { bottom:20px; gap:3px; } .words b { margin-top:9px; line-height:36px; }
   video { translate:0 -8%; scale:1.2; }
-  .window { top:calc(50% - 62px); width:176px; aspect-ratio:auto; height:min(44%,150px); padding:12px 11px 10px; gap:7px; border-radius:14px; } .window i { height:7px; } .window .me { height:18px; margin-bottom:3px; border-radius:9px; } .window .bar { height:26px; border-radius:10px; } .window .bar::after { width:14px; height:14px; right:5px; top:5px; }
+  .chat .words,.lab .words { inset:0 auto 0 0; align-content:center; justify-items:start; padding:0 0 0 max(24px,env(safe-area-inset-left)); text-align:left; }
+  video.prop { left:auto; right:max(-6px,env(safe-area-inset-right)); top:50%; translate:0 -50%; scale:1; width:auto; height:min(100%,54vw); }
 }
 /* phones held sideways: the name above the planet, the button below it */
-@media (max-height:480px) { .window { display:none; } .words { top:14px; bottom:14px; align-content:space-between; } .words span { display:none; } .chat .words { align-content:center; } }
+@media (max-height:480px) { video.prop { top:50%; width:auto; height:88%; opacity:.9; } .words { top:14px; bottom:14px; align-content:space-between; } .words span { display:none; } .chat .words,.lab .words { align-content:center; } }
