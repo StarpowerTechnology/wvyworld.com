@@ -14,7 +14,7 @@ const LINKS = [
   { name:"GitHub", url:"https://github.com/StarpowerTechnology", line:"Code, including this site" },
   { name:"Hugging Face", url:"https://huggingface.co/StarpowerTechnology", line:"Models, demos and datasets" },
 ];
-const PAGES = [["Film","film.html"],["3D","3d.html"],["Music","music.html"],["Intelligence","intelligence.html"],["Models","models.html"],["Blog","blog/"]];
+const PAGES = [["3D","3d.html"],["Intelligence","intelligence.html"],["Models","models.html"],["Blog","blog/"]];
 const MORE = [["Vision","vision.html"],["Technology","technology.html"],["Three.js guide","threejs/"]];   // in the footer only
 
 /* ---- nothing below needs editing ---- */
