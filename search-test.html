@@ -1,9 +1,0 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Search test</title></head>
-<body><form><input aria-label="Search words" value="tallest building in houston"><button>Search</button></form><pre id="out">Not searched yet</pre>
-<script>
-document.querySelector('form').onsubmit=async e=>{ e.preventDefault(); const out=document.querySelector('#out'), t0=performance.now(); out.textContent='Searching';
-  try{ const r=await fetch('https://api.tavily.com/search',{method:'POST',headers:{'Content-Type':'application/json','X-Tavily-Access-Mode':'keyless'},body:JSON.stringify({query:document.querySelector('input').value,max_results:5})});
-    out.textContent='status '+r.status+' in '+Math.round(performance.now()-t0)+' ms\nheaders '+JSON.stringify([...r.headers])+'\n'+await r.text(); }
-  catch(err){ out.textContent='failed after '+Math.round(performance.now()-t0)+' ms: '+err; } };
-</script></body></html>
