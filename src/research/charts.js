@@ -75,7 +75,7 @@ if(lab){ const form = lab.querySelector("form"), input = form.querySelector("inp
     const fires = []; let steps = 0; const step = (t,want) => { const f = model.fire = [], y = model.forward(t,want); for(let i=0;i<f.length;i+=2) fires.push(steps,f[i],f[i+1]); steps++; return y; };
     model.reset(); step(0,false); step(1,false); for(const t of tok.encode(q)) step(t,false); const asked = steps; let y = step(2), text = "", span = 32, done = false;
     while(!done){ const t0 = performance.now(); while(performance.now()-t0<40){ const t = model.sample(y,Math.random,1); if(t===model.cfg.eos_token_id||steps>20000){ done = true; break; } text += tok.text[t]; y = step(t); }
-      if(done) span = steps; else while(span<steps) span *= 2; draw(fires,steps,span); said.textContent = text.replace(/\n (?=\S)/g,"\n").trimStart(); said.scrollTop = said.scrollHeight; const per = fires.length/3/steps;
+      if(done) span = steps; else while(span<steps) span *= 2; draw(fires,steps,span); said.textContent = text; said.scrollTop = said.scrollHeight; const per = fires.length/3/steps;
       out.textContent = `${n(steps)} steps. On average ${per<10?per.toFixed(1):n(Math.round(per))} of ${n(NEURONS)} neurons fired at each one.`; await new Promise(r=>setTimeout(r,16)); if(id!==run) return; }
     model.fire = null; }
   form.addEventListener("submit",e=>{ e.preventDefault(); const q = input.value.trim(); if(q) think(q); });
