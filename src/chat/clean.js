@@ -4,6 +4,7 @@ import { CHAT } from "../content.js";
 import { makeInkBar } from "./ink-bar.js";
 import { makeEar, canListen, mute } from "./voice.js";
 import { actions, makeHeat } from "./actions.js";
+import { help } from "./care.js"; // care
 const $=s=>document.querySelector(s), KEY="wvy-threads-v2", PICK="wvy-model-2";
 const side=$("aside"), pane=$("section"), stage=$("#stage"), code=$("section pre"), field=$("textarea"), thread=$("#thread"), feed=$("#feed"), filter=$("#filter"), status=$("#status"), send=$("#send"), which=$("#which"), menu=$("#models");
 const svg=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`, PANEL="M3 4h18v16H3z M9 4v16", PLUS="M12 4v16M4 12h16";
@@ -64,7 +65,8 @@ function boot(){ if(mind&&mindOf===pick.id) return; mind?.terminate(); ready=fal
     if(!busy){ store(); if(back) status.textContent=back; buttons(); $("#heard").textContent=parts(t.a).text||t.err||""; } };
   w.postMessage({load:true}); }
 function post(t){ t.id=++jobs; mind.postMessage({ id:t.id, temp:heat.value, turns:chat.turns.slice(0,chat.turns.indexOf(t)+1).map(({q,a,t})=>({q,a:a??null,t})) }); }
-function ask(t){ mute(); if(ready) status.textContent=""; delete t.err; delete t.t; Object.assign(t,{now:"",a:null,by:pick.id}); busy=t; answer(t); buttons(); boot(); if(ready) post(t); }
+function ask(t){ if(safe(t)) return; /* care */ mute(); if(ready) status.textContent=""; delete t.err; delete t.t; Object.assign(t,{now:"",a:null,by:pick.id}); busy=t; answer(t); buttons(); boot(); if(ready) post(t); }
+function safe(t){ const a=help(t.q,chat.turns.slice(0,chat.turns.indexOf(t))); if(!a) return false; mute(); if(ready) status.textContent=""; delete t.err; delete t.t; Object.assign(t,{a,by:"care"}); busy=null; settle(t); reply(t); store(); buttons(); $("#heard").textContent=a; return true; } // care: a help line, and the model never sees the message
 function halt(){ if(!busy) return; const t=busy; busy=null; if(ready) mind.postMessage({stop:t.id}); t.a=parts(t.now).text||"Stopped."; settle(t); reply(t); store(); buttons(); }
 // trying again keeps the answers that came before, so a good one is never lost
 function show(t,n){ const {a,t:k,by}=t.all[n]; Object.assign(t,{a,t:k,by,n}); }

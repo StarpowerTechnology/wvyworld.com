@@ -2,6 +2,7 @@
 import { CHAT } from "../content.js";
 import { makeInkBar } from "./ink-bar.js";
 import { makeEar, speak, mute, canListen, canSpeak } from "./voice.js";
+import { help } from "./care.js"; // care
 const $=s=>document.querySelector("#chat "+s), clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), CODE=/^([\s\S]*?)`{3}html\n([\s\S]*?)\n`{3}([\s\S]*)$/, KEY="wvy-threads-v2", PICK="wvy-model-2";
 const svg=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`, PANEL="M3 4h18v16H3z M9 4v16", PLUS="M12 4v16M4 12h16";
 const ICONS={ collapse:PANEL, expand:PANEL, fresh:PLUS, plus:PLUS, find:"M18 10a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5", send:"M12 20V4m-7 7 7-7 7 7", mic:"M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3M5 11a7 7 0 0 0 14 0M12 18v3", voice:"M4 9v6h4l5 4V5L8 9H4M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11", shut:"M5 5l14 14M19 5 5 19", replay:"M4 10a8 8 0 1 1 1 7M4 4v6h6", save:"M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" };
@@ -38,7 +39,8 @@ export function makeChat({ onTalk, onOpen, onType }){
       if(m.error){ if(m.error==="stopped"){ const p=part(t.now); t.a=p.part?p.text||"Stopped.":t.now||"Stopped."; } else { t.err="That one tangled"; console.error(m.error); } busy=null; } else if(m.done){ t.a=m.text; t.t=m.t; busy=null; if(aloud||spokenTo) speak(part(t.a).text.replace(/`{3}[\s\S]*?(`{3}|$)/g,"").replace(/\p{Extended_Pictographic}/gu,"")); } else t.now=m.text;
       answer(t); follow(); tell(t); if(!busy){ store(); buttons(); $(".heard").textContent=clean(part(t.a).text); } }; mind.postMessage({load:true}); }
   const post=t=>{ t.id=++jobs; mind.postMessage({ id:t.id, turns:chat.turns.slice(0,chat.turns.indexOf(t)+1).map(({q,a,t})=>({q,a:a??null,t})) }); };
-  function ask(t){ busy=t; t.now=""; t.a=null; t.by=pick.id; answer(t); tell(t); buttons(); boot(); if(ready) post(t); }
+  function safe(t){ const a=help(t.q,chat.turns.slice(0,chat.turns.indexOf(t))); if(!a) return false; delete t.t; Object.assign(t,{a,now:"",by:"care"}); busy=null; answer(t); follow(); tell(t); store(); buttons(); $(".heard").textContent=a; if(aloud||spokenTo) speak(a); return true; } // care: a help line, and the model never sees the message
+  function ask(t){ if(safe(t)) return; /* care */ busy=t; t.now=""; t.a=null; t.by=pick.id; answer(t); tell(t); buttons(); boot(); if(ready) post(t); }
   function halt(){ if(busy){ mind?.postMessage({stop:busy.id}); if(busy.a==null) busy.a=part(busy.now).text||"Stopped."; busy=null; buttons(); } ear.stop(); mute(); }
   function say(text){ text=text.trim().slice(0,600); if(!text||busy) return; spokenTo=ear.on||spokenTo&&field.value===text; ear.stop(); bar.send(); const t={q:text,a:null}; chat.turns.push(t); chats=[chat,...chats.filter(c=>c!==chat)]; field.value=""; bar.write(); resize(); draw(); ask(t); store(); }
   // --- the model picker under the prompt bar
