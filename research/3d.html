@@ -5,11 +5,11 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self'; style-src 'self'; font-src 'self'; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="../src/secure.js"></script>
-<title>3D | WVY Research</title>
-<meta name="description" content="Scenes that SuperWVY made in 3D from one sentence, and how an artist’s style gets into the model.">
+<title>How we build models that make 3D art | WVY Research</title>
+<meta name="description" content="From finished 3D art, to named pieces, to weights, to a new scene you can edit. How we build our 3D models, step by step.">
 <link rel="canonical" href="https://wvyworld.com/research/3d">
-<meta property="og:title" content="3D">
-<meta property="og:description" content="Scenes that SuperWVY made in 3D from one sentence, and how an artist’s style gets into the model.">
+<meta property="og:title" content="How we build models that make 3D art">
+<meta property="og:description" content="From finished 3D art, to named pieces, to weights, to a new scene you can edit. How we build our 3D models, step by step.">
 <meta property="og:image" content="https://wvyworld.com/img/share.jpg">
 <meta property="og:url" content="https://wvyworld.com/research/3d">
 <meta name="twitter:card" content="summary_large_image">
@@ -25,28 +25,43 @@
 <body>
 <script src="../src/research/site.js"></script>
 <main>
-<div class="hero"><h1>3D</h1><p>We transfer artistic style into the model, starting with the developer’s own. Then we work with creative artists and merge their portfolio with it.</p></div>
-<section class="films">
+<div class="hero"><h1>How we build models that make 3D art</h1><p>We start with finished art, take it apart and give each piece a place in the model. What comes back is a new scene, written as code you can edit.</p></div>
+<div class="twin">
+<figure class="shot"><h2>The art we start from</h2><img src="threejs/art/giraffes-at-sunrise.jpg" width="1200" height="675" alt="Two stitched giraffes beside an acacia tree, under a sky of thick brush strokes with a stitched star in it"><figcaption><b>Giraffes at sunrise</b>, one of our own three.js scenes. Each giraffe is about 10,000 stitches.</figcaption></figure>
+<figure class="shot"><h2>What the model makes</h2><video src="../img/research/giraffe.mp4" poster="../img/research/giraffe.webp" width="960" height="540" muted loop playsinline controls preload="none" data-play aria-label="A yarn giraffe walks through tall grass at sunrise under a painted sky"></video><figcaption><b>“make a yarn giraffe walking in the savanna at sunrise”</b> SuperWVY wrote this scene from that one sentence.</figcaption></figure>
+</div>
+
+<section class="band"><h2>From the art to the model</h2>
+<ol class="steps">
+<li><h3>Start with finished work</h3><p>The painted skies, yarn clouds, materials and camera moves come from the developer’s own three.js art. Then we work with creative artists and merge their portfolio with it.</p></li>
+<li><h3>Take it apart</h3><p>Each sky, material and move becomes a piece with a name. SuperWVY holds 161 creatures, 62 materials, 17 places, 14 kinds of light and 16 actions.</p></li>
+<li><h3>Turn shapes into numbers</h3><p>A creature is 39 numbers, such as leg length, neck, ears and wings. Average two animals, or change one number, and you get a new one.</p></li>
+<li><h3>Give each piece a place</h3><p>Every piece gets its own lane in the model, with a name like <code>mat.jade</code>. When the word jade comes in, that lane switches on.</p></li>
+<li><h3>Work out the weights</h3><p>A build script turns the pieces and our rules into the weights of an ordinary transformer. SuperWVY has 1,091,646 of them, and nobody trained it.</p></li>
+<li><h3>Ask for a scene</h3><p>First the model writes itself a plan of one line, like “a jade fox in the snow at night”. Then it writes the three.js code, and looks back at that line so the scene agrees with itself.</p></li>
+</ol>
+<div class="actions"><a class="button" href="technology.html">How to set a weight</a><a class="button plain" href="intelligence.html">See inside the model</a></div></section>
+
+<section class="band"><h2>Where the pieces meet</h2><p>There is no jade fox stored in SuperWVY. Jade is placed once and fox is placed once, and they meet in the scene. Its 270 placed ideas combine into 38,011,456 different scenes. Nobody wrote those scenes, and we’ve only looked at a few.</p>
+<div class="twin">
 <figure class="shot"><video src="../img/research/fox.mp4" poster="../img/research/fox.webp" width="960" height="540" muted loop playsinline controls preload="none" data-play aria-label="A green jade fox runs through snow at night while flakes fall and the camera circles it"></video><figcaption><b>“make a jade fox running in the snow at night”</b></figcaption></figure>
 <figure class="shot"><video src="../img/research/octopus.mp4" poster="../img/research/octopus.webp" width="960" height="540" muted loop playsinline controls preload="none" data-play aria-label="An opal octopus swims over a coral reef while bubbles rise"></video><figcaption><b>“make an opal octopus swimming in a coral reef”</b></figcaption></figure>
-<figure class="shot"><video src="../img/research/giraffe.mp4" poster="../img/research/giraffe.webp" width="960" height="540" muted loop playsinline controls preload="none" data-play aria-label="A yarn giraffe walks through tall grass at sunrise under a painted sky"></video><figcaption><b>“make a yarn giraffe walking in the savanna at sunrise”</b></figcaption></figure>
-</section>
-<p class="note">Each film is one answer from <a href="superwvy.html">SuperWVY-56B-Zero-1M</a>. It wrote the whole scene as three.js code, and we recorded three of its own camera shots, frame by frame, with the code unchanged. It writes the same kind of scene for you in the <a href="../chat.html">chat</a>.</p>
-
-<section class="band"><h2>More from the same model</h2><div class="stills">
+</div>
+<div class="stills more">
 <figure class="shot"><img src="../img/research/owl.webp" width="1280" height="720" alt="An owl made of bright stained glass over a pink sea" loading="lazy"><figcaption><b>“make a stained glass owl flying over the ocean at sunset”</b></figcaption></figure>
 <figure class="shot"><img src="../img/research/dragon.webp" width="1280" height="720" alt="A gold dragon with silver wings in heavy rain" loading="lazy"><figcaption><b>“make a gold dragon flying over the mountains in a storm”</b></figcaption></figure>
 <figure class="shot"><img src="../img/research/whale.webp" width="1280" height="720" alt="The head of a whale with a shifting green and violet skin" loading="lazy"><figcaption><b>“make a holographic whale swimming underwater”</b></figcaption></figure>
 <figure class="shot"><img src="../img/research/elephant.webp" width="1280" height="720" alt="An elephant covered in leopard fur on orange dunes" loading="lazy"><figcaption><b>“make a leopard fur elephant dancing in the desert at sunset”</b></figcaption></figure>
 <figure class="shot"><img src="../img/research/flamingo.webp" width="1280" height="720" alt="A pink yarn flamingo between palm trees with floating lanterns" loading="lazy"><figcaption><b>“make a yarn flamingo dancing by the lake at sunset with lanterns”</b></figcaption></figure>
 <figure class="shot"><img src="../img/research/foxes.webp" width="1280" height="720" alt="Two pale feathered foxes in a field of flowers" loading="lazy"><figcaption><b>“make two peacock feather foxes running through a flower field in the wind”</b></figcaption></figure>
-</div><p class="note">We asked for 13 scenes and show nine. It gets things wrong too: we asked for a flamingo by a lake and got a beach, and the elephant’s trunk is hard to find.</p></section>
+</div>
+<p class="note">Each film is one answer from <a href="superwvy.html">SuperWVY-56B-Zero-1M</a>. It wrote the whole scene as three.js code, and we recorded three of its own camera shots, frame by frame, with the code unchanged. It writes the same kind of scene for you in the <a href="../chat.html">chat</a>.</p>
+<p class="note">We asked for 13 scenes and show nine. It gets things wrong too: we asked for a flamingo by a lake and got a beach, and the elephant’s trunk is hard to find.</p></section>
 
-<section class="band"><h2>How a style gets in</h2>
-<div class="trio">
-<div><h3>Take the work apart</h3><p>The painted skies, yarn clouds, materials and camera moves come from the developer’s own three.js art. Each one becomes a piece with a name.</p></div>
-<div><h3>Give each piece a place</h3><p>Every piece gets its own lanes in the model, and a word that turns it on. Jade is one. Snow is another.</p></div>
-<div><h3>Let the pieces meet</h3><p>Now they mix. The model can put one artist’s material on a creature that artist never drew, in light they never used.</p></div>
+<section class="band"><h2>Two ways to build</h2>
+<div class="pair">
+<div><h3>Placed by hand</h3><p class="kind">SuperWVY</p><p>We decide where every piece goes, so you can open the model and see every connection. It only knows what we placed. The big blocks of code are stored in the weights, and the model picks, fills in and combines them.</p></div>
+<div><h3>Trained from scratch</h3><p class="kind">The other five 3D models</p><p>Small models that start random and learn one job from data made for it. We hide combinations during training and check whether the model can still make them. WVY-3D-23m passed 218 of 240 samples on object and style pairs it had never seen.</p></div>
 </div></section>
 
 <section class="band"><div class="split"><h2>Working with artists</h2><div><p>We work with creative artists and merge their portfolio with the model. The aim is a model that carries a hand you can recognize, and that the artist can open and correct.</p><p>Are you a 3D artist? Come talk to us on <a href="https://discord.gg/GFBadvXq">Discord</a>. What we’ve learned about the craft so far is in our guide, <a href="threejs/">Three.js for 3D artists</a>.</p></div></div></section>
