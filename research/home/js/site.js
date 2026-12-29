@@ -56,7 +56,7 @@ fetch('home/data/tests.json').then(r => r.json()).then(all => {
     relayout();
   };
   $$('.tabs button').forEach(b => b.onclick = () => { shows = b.dataset.m; $$('.tabs button').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); }); draw();
-  const four = ['a2', 'a2-1', 'a2-2', 'a2-3'].map(n => all.find(r => r.n === n)); $('.stage').append(...four.map(r => el('img', { src: `home/img/${r.n}.webp`, alt: r.say }))); $('.says').append(...four.map(r => el('li', {}, el('q', {}, r.q), el('p', {}, r.say)))); relayout();
+  const four = ['a2', 'a2-1', 'a2-2', 'a2-3'].map(n => all.find(r => r.n === n)); $('.stage').append(...four.map(r => el('img', { src: `home/img/${r.n}.webp`, alt: r.say }))); $('.says').append(...four.map(r => el('li', {}, el('q', {}, r.q), el('p', {}, r.say)))); relayout(); aim();
 });
 function chain() { const st = $('.stage'); if (!st.children.length) return; const r = $('.chain').getBoundingClientRect(); if (r.bottom < -200 || r.top > innerHeight + 200) return; const li = $$('.says li'), line = innerWidth <= 700 ? innerHeight * .74 : innerHeight * .52; let on = 0; li.forEach((l, i) => { const b = l.getBoundingClientRect(), c = b.top + b.height / 2, k = i ? Math.min(1, Math.max(0, (line + 130 - c) / 260)) : 1; if (c < line + 60) on = i; st.children[i].style.clipPath = k >= 1 ? 'none' : `polygon(0 0,${k * 125}% 0,${k * 125 - 25}% 100%,0 100%)`; }); li.forEach((l, i) => l.classList.toggle('on', i === on)); }
 
@@ -84,6 +84,9 @@ if (!still) { const vis = new IntersectionObserver(es => es.forEach(e => e.isInt
 const make = (what, f) => { try { return f(); } catch (e) { console.warn(what + ' is off:', e.message); return null; } }; // no WebGL: the page still reads
 const world = make('sky', () => createWorld($('#sky'), { still })), cloth = make('cloth', () => createCloth($('#cloth'), { still })), star = make('star', () => createStar({ still }));
 if (!world) { const C = { coral: '#ff7f60', cream: '#fff1dc', malachite: '#0d5745', peach: '#ffc9a6' }; $$('[data-sky]').forEach(s => s.style.background = C[s.dataset.sky]); }
+// a link straight to a section: the cards arrive after the browser has jumped, so aim again unless the reader has moved
+let moved = performance.getEntriesByType('navigation')[0]?.type !== 'navigate'; ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(n => addEventListener(n, () => moved = true, { once: true, passive: true }));
+function aim() { if (location.hash && !moved) requestAnimationFrame(() => document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' })); }
 let tid = 0; function relayout() { clearTimeout(tid); tid = setTimeout(() => { world?.measure(); cloth?.measure(); dirty = 3; }, 60); }
 let dirty = 3; addEventListener('resize', relayout); new ResizeObserver(relayout).observe(document.body); document.fonts?.ready.then(relayout); addEventListener('scroll', () => dirty = 2, { passive: true });
 let last = 0, slow = 0, quick = 0; const times = window.__times = [];
