@@ -7,7 +7,7 @@ Three doors on the home page: one seamless 3D universe, just the chat, or the re
 | `index.html` | The home page: pick WVY World 3D, the clean chat or Research. `css/start.css`, `src/start.js`, and the filmed planet, star and book: `img/planet.mp4`, `img/star.mp4`, `img/book-light.mp4` and `img/book-dark.mp4`, one for each color mode |
 | `3d.html` | WVY World 3D |
 | `chat.html` | The clean chat, no 3D, with the same animated prompt bar. `css/clean-chat.css` and `src/chat/clean.js`. Same models and same saved chats as the Chat planet |
-| `research/` | The research site, plain pages with no 3D: overview, film, 3D, music, intelligence, vision, technology, SuperWVY, Empty-56M and models. `css/research.css` is the look, `src/research/lanes.js` draws the map of Empty-56M, `src/research/charts.js` the charts of SuperWVY and the “Watch it think” box |
+| `research/` | The research site. The front page, `index.html`, is animated and has its own files in `research/home/`. The other pages are plain, with no 3D: film, 3D, music, intelligence, vision, technology, SuperWVY, Empty-56M and models. `css/research.css` is the look, `src/research/lanes.js` draws the map of Empty-56M, `src/research/charts.js` the charts of SuperWVY and the “Watch it think” box |
 | `src/research/site.js` | **Edit this one** for the blog list, the menu, and the Discord, GitHub and Hugging Face links on the Research pages |
 | `research/blog/` | One file per post, plus `_template.html` to copy |
 | `research/threejs/` | Three.js for 3D artists, the guide with 60 live examples. It loads three.js from a CDN, so its page allows that one |
@@ -26,6 +26,13 @@ Three doors on the home page: one seamless 3D universe, just the chat, or the re
 | `vendor/` | three.js, and the two typefaces of the Research pages |
 
 To try it on your computer, run `python3 -m http.server` in this folder and open http://localhost:8000.
+
+## The Research front page
+
+- Everything only that page uses is in `research/home/`: `site.css`, `js/` (the page, painted sky, knitted cloth and the star), `mascot/`, and the test results in `data/tests.json` with a picture in `img/` and the model's own file in `scenes/` for each one.
+- It runs both models with the same files as the chat: `src/chat/` and `models/`.
+- `src/research/site.js` loads there with `data-bare`, which means no shared menu or footer, only the blog list and the links.
+- The page before it is in the history. `git revert` the commit that added `research/home/` to bring it back.
 
 ## Add a blog post
 

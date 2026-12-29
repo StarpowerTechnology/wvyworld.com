@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>4 Teal Flamingos Acacia Maple Island</title>
+<style>body{margin:0;overflow:hidden}canvas{display:block;touch-action:none}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js"}}</script>
+<script type="module">
+import*as T from'three'
+import{OrbitControls}from'https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/controls/OrbitControls.js'
+const THREE=T,{sin,cos,PI,max,min,random}=Math,TAU=PI*2,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),rand=(a=0,b=1)=>a+(b-a)*random()
+const gl=new T.WebGLRenderer({antialias:true}),scene=new T.Scene(),cam=new T.PerspectiveCamera(45,1,.1,400),U=[]
+gl.shadowMap.enabled=true;gl.toneMapping=T.ACESFilmicToneMapping;document.body.append(gl.domElement)
+const W={yarn:(x,y)=>.55+.45*sin(x*1.2+2*sin(y*.4))*sin(y*.9),tile:(x,y)=>x%32<3||y%32<3?.35:1,vein:(x,y)=>.75+.25*sin(x*.04+6*sin(y*.05+x*.03)),lead:(x,y)=>sin(x*.21+3*sin(y*.13))*sin(y*.19+2*sin(x*.11))>.8?.1:1,grain:(x,y)=>.7+.3*sin(x*.15+3*sin(y*.03)),brick:(x,y)=>y%16<2||(x+(y>>4)%2*16)%32<2?.4:1}
+const tex=k=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),I=g.createImageData(128,128);for(let i=0;i<16384;i++){const v=W[k](i%128,i>>7)*255;I.data.set([v,v,v,255],i*4)}g.putImageData(I,0,0);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(3,3);return t}
+const ST={plain:{r:.8},yarn:{r:1,k:'yarn',b:.08,map:1},ceramic:{r:.12,k:'tile',map:1},marble:{r:.18,k:'vein',map:1,w:.55},glass:{r:.05,tr:.9},'stained glass':{r:.3,k:'lead',map:1,e:.45},copper:{r:.35,m:.55,tint:'#c8743c'},gold:{r:.3,m:.55,tint:'#e8b84a'},wood:{r:.7,k:'grain',map:1,tint:'#a0673a'},clay:{r:.95,flat:1,w:.15},brick:{r:.6,k:'brick',map:1,b:.03}}
+const mats={},M=c=>mats[c]??=(()=>{const S=ST[STYLE],col=new T.Color(c);if(S.tint)col.lerp(new T.Color(S.tint),.6);if(S.w)col.lerp(new T.Color('#fff'),S.w);const m=new(S.tr?T.MeshPhysicalMaterial:T.MeshStandardMaterial)({color:col,roughness:S.r,metalness:S.m||0,flatShading:!!S.flat,side:2});if(S.k){const t=tex(S.k);if(S.map)m.map=t;m.bumpMap=t;m.bumpScale=S.b||.02}if(S.tr){m.transmission=S.tr;m.thickness=.5}if(S.e){m.emissive=col;m.emissiveIntensity=S.e}return m})()
+function add(p,geo,c,x=0,y=0,z=0,sx=1,sy=sx,sz=sx){const m=new T.Mesh(geo,typeof c=='string'?M(c):c);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=m.receiveShadow=true;p.add(m);return m}
+const group=(p,x=0,y=0,z=0)=>{const g=new T.Group();g.position.set(x,y,z);p.add(g);return g},ball=new T.SphereGeometry(1,28,18),leafy=new T.IcosahedronGeometry(1,1)
+function limb(p,pts,r0,r1,c){const cu=new T.CatmullRomCurve3(pts.map(q=>V(...q))),g=new T.TubeGeometry(cu,24,r0,10),a=g.attributes.position;for(let i=0;i<=24;i++){const o=cu.getPointAt(i/24),k=1+(r1/r0-1)*i/24;for(let j=0;j<=10;j++){const n=i*11+j,v=V().fromBufferAttribute(a,n).sub(o).multiplyScalar(k).add(o);a.setXYZ(n,v.x,v.y,v.z)}}g.computeVertexNormals();return add(p,g,c)}
+function blade(p,pts,c){const s=new T.Shape();s.moveTo(...pts[0]);s.splineThru(pts.slice(1).map(q=>new T.Vector2(...q)));return add(p,new T.ShapeGeometry(s,12).rotateX(PI/2),c)}
+function leaf(p,c,len,wid,yaw,rise,droop){const g=new T.PlaneGeometry(1,1,12,2),a=g.attributes.position;for(let i=0;i<a.count;i++){const u=a.getX(i)+.5,v=a.getY(i);a.setXYZ(i,u*len,rise*sin(u*PI*.8)-droop*u*u-Math.abs(v)*wid*.3,v*wid*sin(PI*min(.96,u+.05)))}g.computeVertexNormals();const m=add(p,g,c);m.rotation.y=yaw;return m}
+function clump(p,cs,x,y,z,rx,ry,n,s){for(let i=0;i<n;i++){const a=rand(0,TAU),h=rand(-1,1),r=Math.sqrt(1-h*h)*rand(.5,1);add(p,leafy,cs[i%cs.length],x+cos(a)*r*rx,y+h*ry,z+sin(a)*r*rx,s*rand(.7,1.3))}}
+const crown=(t,y,x=0,z=0)=>{const c=group(t,x,y,z);U.push(s=>{c.rotation.z=.05*sin(s*1.4+x)});return c}
+const STYLE='plain'
+scene.background=new T.Color('#9fd3e6');scene.fog=new T.Fog('#9fd3e6',30,120)
+const sun=new T.DirectionalLight('#fff0d8',3);sun.position.set(-8,12,6);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-10,right:10,top:10,bottom:-10});scene.add(sun,new T.HemisphereLight('#cfe0ff','#c98f6a',1.4))
+const sea=add(scene,new T.PlaneGeometry(200,200,80,80).rotateX(-PI/2),new T.MeshStandardMaterial({color:'#1b8fa6',roughness:.25,metalness:.2,flatShading:true})),wp=sea.geometry.attributes.position
+U.push(t=>{for(let i=0;i<wp.count;i++)wp.setY(i,-.15+.08*sin(wp.getX(i)*1.3+t*1.6)+.06*sin(wp.getZ(i)*1.7-t*1.2));wp.needsUpdate=true})
+add(scene,ball,'#f2d08f',0,-.5,0,5.5,1.3,5);add(scene,ball,'#6fae4f',-.3,.05,0,3.2,.85,2.8)
+const ground=(x,z)=>max(-.5+1.3*Math.sqrt(max(0,1-(x/5.5)**2-(z/5)**2)),.05+.85*Math.sqrt(max(0,1-((x+.3)/3.2)**2-(z/2.8)**2)))
+function acacia(t){limb(t,[[0,0,0],[.2,1.2,0],[0,2.1,0]],.24,.16,'#7b5a3a');
+  for(const[x,y,z]of[[-1.1,3.2,.2],[1.1,3.5,-.2],[.1,3.9,.5]]){limb(t,[[0,2,0],[x*.45,y-.7,z*.45],[x,y,z]],.11,.05,'#7b5a3a');const c=crown(t,y,x,z);clump(c,['#5f8f34','#769f3a','#8cb044'],0,.05,0,1.15,.2,60,.2)}}
+function maple(t){limb(t,[[0,0,0],[0,1.2,0],[.1,2.3,0]],.28,.15,'#6e442c');
+  for(const[x,y,z,k]of[[-.9,2.8,0,0],[.9,3,.2,1],[0,3.7,-.2,2]]){limb(t,[[0,1.7,0],[x,y,z]],.11,.04,'#6e442c');const c=crown(t,y,x,z);clump(c,[['#e8432a','#ff7a1f'],['#ff9d1f','#ffc421'],['#c92d22','#e8432a']][k],0,.1,0,.85,.65,65,.21)}
+  for(let i=0;i<50;i++)add(t,leafy,i%2?'#e8432a':'#ff9d1f',rand(-1.7,1.7),.16,rand(-1.7,1.7),.09,.015,.09)}
+{const t=group(scene,-1.6,ground(-1.6,0.3)-.15,0.3);t.scale.setScalar(1);acacia(t)};{const t=group(scene,1.3,ground(1.3,-0.8)-.15,-0.8);t.scale.setScalar(0.85);maple(t)};{const t=group(scene,0.6,ground(0.6,1.5)-.15,1.5);t.scale.setScalar(0.7);acacia(t)};{const t=group(scene,-0.5,ground(-0.5,-1.5)-.15,-1.5);t.scale.setScalar(0.7);maple(t)}
+function bird(B,path){const b=group(scene),[hx,hy]=B.hp,[sx,sy,sz]=B.size,L=B.ll||1;add(b,ball,B.body,0,0,0,sx,sy,sz);if(B.belly)add(b,ball,B.belly,.1,-.07,0,sx*.85,sy*.9,sz*.93)
+limb(b,B.neck,...B.nr,B.neckc||B.body);add(b,ball,B.head||B.body,hx,hy,0,B.hr);limb(b,B.beak.map(([x,y])=>[hx+x,hy+y,0]),B.br,.008,B.beakc)
+for(const s of[-1,1]){if(B.iris)add(b,ball,B.iris,hx+B.hr*.55,hy+.06,s*B.hr*.78,B.er);add(b,ball,B.eye,hx+B.hr*.6,hy+.06,s*B.hr*(B.iris?.9:.82),B.er*(B.iris?.6:1))}
+const[n,len,fan]=B.tail;for(let i=0;i<n;i++){const g=group(b,-sx*.75,.02+i*.004,0);g.rotation.y=(i/(n-1)-.5)*fan*2;blade(g,[[0,.09],[-len*.6,.14],[-len,.05],[-len,-.05],[-len*.6,-.14],[0,-.09]],B.tailc||B.wing)}
+const F=[-1,1].map(s=>{const a=group(b,0,sy*.45,s*sz*.7),c=group(a,0,0,s*.95*B.span),f=p=>p.map(([x,z])=>[x*B.chord,z*s*B.span]);blade(a,f([[.4,0],[.45,.5],[.35,.96],[-.45,.96],[-.65,.5],[-.6,0]]),B.wing);blade(c,f([[.35,0],[.28,.45],[.1,.9],[-.15,1.2],[-.4,.7],[-.45,0]]),B.mid||B.wing);blade(c,f([[.16,.72],[0,1.1],[-.3,1.38],[-.75,1.28],[-.6,.95],[-.8,.75],[-.55,.55],[-.45,.1],[-.3,.62],[.16,.72]]),B.tipc).position.y=.008;limb(b,[[-.15,-sy*.8,s*.14],[-.35*L,-sy-.12,s*.14],[-.55*L,-sy-.14,s*.14]],.04,.025,B.legc);return{a,c,s}})
+b.scale.setScalar(B.scale);U.push(t=>{const p=path(t),q=path(t+.15);b.position.copy(p);b.lookAt(q);b.rotateY(-PI/2);b.rotateX(-.22);for(const{a,c,s}of F){a.rotation.x=-s*(.1+B.amp*sin(t*B.speed));c.rotation.x=-s*B.amp*.9*sin(t*B.speed-1)}});return b}
+const P=(r,h,s,o)=>t=>{const a=t*s+o,R=r+1.2*sin(a*3);return V(cos(a)*R,h+sin(a*2),sin(a)*R)}
+const B1={"size":[0.7,0.42,0.4],"body":"#12a89d","neck":[[0.5,0.1,0],[0.95,0.12,0],[1.25,0.2,0],[1.6,0.25,0]],"nr":[0.12,0.08],"hp":[1.65,0.28,0],"hr":0.15,"beak":[[0.1,0],[0.3,-0.06],[0.42,-0.2]],"br":0.07,"beakc":"#1d1416","eye":"#141014","er":0.035,"span":1.35,"chord":1,"wing":"#12a89d","mid":"#0f8a81","tipc":"#0a5c56","tail":[5,0.55,0.4],"legc":"#ef7fa8","ll":2.2,"scale":0.72,"speed":3.6,"amp":0.45}
+for(let i=0;i<4;i++)bird(B1,P(4.6,3.2,0.42,i*TAU/4+0))
+const orbit=new OrbitControls(cam,gl.domElement);cam.position.set(13,6,13);orbit.target.set(0,1.8,0);orbit.update()
+onresize=()=>{gl.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};onresize()
+gl.setAnimationLoop(ms=>{orbit.update();U.forEach(f=>f(ms/1000));gl.render(scene,cam)})
+</script>

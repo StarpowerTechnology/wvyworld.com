@@ -18,13 +18,13 @@ const PAGES = [["3D","3d.html"],["Intelligence","intelligence.html"],["Models","
 const MORE = [["Vision","vision.html"],["Technology","technology.html"],["Three.js guide","threejs/"]];   // in the footer only
 
 /* ---- nothing below needs editing ---- */
-const me = document.currentScript, root = new URL("../../",me.src).href, R = root+"research/", here = location.href.split(/[?#]/)[0].replace(/index\.html$/,"").replace(/\.html$/,"");
+const me = document.currentScript, bare = "bare" in me.dataset, root = new URL("../../",me.src).href, R = root+"research/", here = location.href.split(/[?#]/)[0].replace(/index\.html$/,"").replace(/\.html$/,"");
 const link = (href,text,cls="") => `<a${cls?` class="${cls}"`:""} href="${href}">${text}</a>`;
 const day = d => new Date(d+"T12:00:00").toLocaleDateString("en-US",{ month:"short", day:"numeric", year:"numeric" });
-me.insertAdjacentHTML("afterend",`<header class="bar">${link(R,"WVY Research","brand")}<nav aria-label="Research">${PAGES.map(([n,u])=>link(R+u,n)).join("")}</nav>${link(root+"chat.html","Open chat","button")}</header>`);
+if(!bare) me.insertAdjacentHTML("afterend",`<header class="bar">${link(R,"WVY Research","brand")}<nav aria-label="Research">${PAGES.map(([n,u])=>link(R+u,n)).join("")}</nav>${link(root+"chat.html","Open chat","button")}</header>`);
 for(const a of document.querySelectorAll(".bar nav a")) if(here.startsWith(a.href.replace(/\.html$/,""))) a.setAttribute("aria-current","page");
 addEventListener("DOMContentLoaded",()=>{
-  document.body.insertAdjacentHTML("beforeend",`<footer class="foot"><div><strong>WVY Research</strong><p>Small models for 3D art, by Starpower.</p></div><div><strong>Research</strong><ul>${PAGES.concat(MORE).map(([n,u])=>`<li>${link(R+u,n)}</li>`).join("")}</ul></div><div><strong>WVY World</strong><ul><li>${link(root,"Home")}</li><li>${link(root+"3d.html","WVY World 3D")}</li><li>${link(root+"chat.html","WVY Chat")}</li></ul></div><div><strong>Join in</strong><ul>${LINKS.map(l=>`<li>${link(l.url,l.name)}</li>`).join("")}</ul></div></footer>`);
+  if(!bare) document.body.insertAdjacentHTML("beforeend",`<footer class="foot"><div><strong>WVY Research</strong><p>Small models for 3D art, by Starpower.</p></div><div><strong>Research</strong><ul>${PAGES.concat(MORE).map(([n,u])=>`<li>${link(R+u,n)}</li>`).join("")}</ul></div><div><strong>WVY World</strong><ul><li>${link(root,"Home")}</li><li>${link(root+"3d.html","WVY World 3D")}</li><li>${link(root+"chat.html","WVY Chat")}</li></ul></div><div><strong>Join in</strong><ul>${LINKS.map(l=>`<li>${link(l.url,l.name)}</li>`).join("")}</ul></div></footer>`);
   for(const el of document.querySelectorAll("[data-posts]")) el.innerHTML = POSTS.slice(0,+el.dataset.posts||undefined).map(p=>`<li><a href="${R}blog/${p.file}.html"><time datetime="${p.date}">${day(p.date)}</time><span><b>${p.title}</b><span>${p.line}</span></span><i>${p.kind}</i></a></li>`).join("");
   for(const el of document.querySelectorAll("[data-links]")) el.innerHTML = LINKS.map(l=>`<a href="${l.url}"><b>${l.name}</b><span>${l.line}</span></a>`).join("");
   // a post shows its own date and kind from the list above, so they are written once

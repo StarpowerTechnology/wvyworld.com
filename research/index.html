@@ -2,53 +2,180 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self'; style-src 'self'; font-src 'self'; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; connect-src 'self'; img-src 'self'; style-src 'self'; font-src 'self'; media-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="../src/secure.js"></script>
 <title>WVY Research</title>
-<meta name="description" content="Small models that make 3D art, with every connection placed on purpose. How they work, what they can do, and where they fall short.">
+<meta name="description" content="Tiny models that make 3D art on your own computer. How we train them, how we test them, and what still breaks, with every result on the page.">
 <link rel="canonical" href="https://wvyworld.com/research/">
 <meta property="og:title" content="WVY Research">
-<meta property="og:description" content="Small models that make 3D art, with every connection placed on purpose. How they work, what they can do, and where they fall short.">
+<meta property="og:description" content="Tiny models that make 3D art on your own computer. How we train them, how we test them, and what still breaks, with every result on the page.">
 <meta property="og:image" content="https://wvyworld.com/img/share.jpg">
 <meta property="og:url" content="https://wvyworld.com/research/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../img/icon.png">
 <link rel="apple-touch-icon" href="../img/icon.png">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#191919">
+<meta name="theme-color" content="#1c1210">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<link rel="preload" as="font" type="font/woff2" href="../vendor/fonts/hanken-grotesk.woff2" crossorigin>
-<link rel="stylesheet" href="../css/fonts.css">
-<link rel="stylesheet" href="../css/research.css">
+<link rel="preload" as="font" type="font/woff2" href="../vendor/fonts/dela-gothic-one.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="../vendor/fonts/instrument-sans.woff2" crossorigin>
+<link rel="stylesheet" href="home/site.css">
 </head>
 <body>
-<script src="../src/research/site.js"></script>
-<main>
-<div class="hero"><h1>Small models for creative work</h1>
-<p>They run on your own device and leave you with something you can edit.</p></div>
-<a class="card lead" href="3d.html"><span class="media"><video src="../img/research/fox.mp4" poster="../img/research/fox.webp" width="960" height="540" muted loop playsinline preload="none" data-play aria-hidden="true" tabindex="-1"></video></span><h2 class="huge">3D</h2><div><p>How we build models that make 3D art. We take the work apart, give each piece a place in the model, and get back a scene you can edit.</p><span class="button">See how we build them</span></div></a>
+<canvas id="sky" aria-hidden="true"></canvas>
+<header id="nav"><a href="#top" class="mark">WVY Research</a><nav aria-label="Sections"><a href="#models">Models</a><a href="#training">Training</a><a href="#tests">Tests</a><a href="#ask">Try them</a><a href="#experiments">Experiments</a><a href="#datasets">Datasets</a><a href="#more">More</a></nav></header>
 
-<section class="band"><h2 class="huge">Intelligence</h2>
-<div class="trio">
-<div><h3>Sculpted intelligence</h3><p>We make connections directly in the model to transfer capabilities. Nobody trains them in. We decide what connects to what, then set the weight.</p></div>
-<div><h3>Generalizing</h3><p>We look for ways to make one capability work everywhere. Place jade once, and all 161 creatures can be made of it.</p></div>
-<div><h3>No black box</h3><p>We want to understand every connection in the model. We’re sculpting emergence, so we need to see where it comes from.</p></div>
-</div>
-<figure class="wide chart-fig"><div class="scroll" tabindex="0" role="group" aria-label="Every connection in SuperWVY"><div class="chart" data-atlas><div class="plot"><picture><source srcset="../img/research/atlas-dark.webp" media="(prefers-color-scheme:dark)"><img src="../img/research/atlas-light.webp" width="1600" height="1381" alt="A tall chart with a band for each layer. Orange marks move to the right as the layers go down, because each layer writes on fresh lanes. Blue marks show later layers reading what earlier ones wrote." loading="lazy"></picture></div><p class="axis"><span>Lane 0</span><span>Lane 126,455</span></p></div></div>
-<p class="key"><span class="k read">Reads a lane</span><span class="k write">Writes to a lane</span></p>
-<output>Tap or move over the chart to read it.</output>
-<figcaption>Every connection in SuperWVY. Left to right is the lane. Top to bottom is the layer, and inside a layer, each neuron, channel or word piece has its own height. One dot is one weight, 958,132 in all. The other 133,514 are thresholds and position weights, which don’t join a neuron to a lane.</figcaption></figure>
-<div class="actions"><a class="button" href="intelligence.html">See inside the model</a><a class="button plain" href="technology.html">How to set a weight</a></div></section>
+<main id="top">
+<section class="hero" data-sky="coral">
+  <i class="p1 orb" data-mat="cloud" data-z=".12"></i>
+  <i class="p2 orb" data-mat="malachite" data-z=".3"></i>
+  <i class="p3 orb" data-mat="knit" data-z=".62"></i>
+  <i class="p4 orb wide" data-mat="goldmarble" data-z=".8"></i>
+  <i class="p5 orb" data-mat="cloud" data-z=".9"></i>
+  <div class="in">
+    <h1><span>WVY</span> <span data-perch data-star="2.15" data-dip=".17" data-at=".72">Research</span></h1>
+    <div class="lead"><p>We build tiny models that make 3D art on your own computer. You ask for a scene in plain words and the model writes the whole three.js file. This is where we write down what works and what breaks.</p>
+    <p class="go"><a class="btn" href="#tests">See the test results</a><a class="btn alt" href="#ask">Try the models here</a></p></div>
+  </div>
+</section>
 
-<section class="band"><div class="split"><div><h2>SuperWVY-56B-Zero-1M</h2><p class="kind">The prototype</p></div><div><p class="big">1,091,646</p><p>weights that do something. The other 56.7 billion slots are zero.</p><p>A chat model that tells stories, teaches and writes three.js films, all in your browser. Nobody trained it. Every weight was calculated from written rules.</p><div class="actions"><a class="button" href="superwvy.html">How it works</a><a class="button plain" href="../chat.html">Talk to it</a></div></div></div></section>
+<section id="models" data-sky="cream"><div class="in">
+  <h2 data-perch data-dip=".2">Two models, made in opposite ways</h2>
+  <p class="sub">Both answer a sentence with a 3D scene. One learned how from examples. The other never saw an example at all.</p>
+  <div class="two">
+    <article class="card" data-perch>
+      <video src="home/clips/a3.mp4" poster="home/img/a3.webp" muted loop playsinline preload="none" aria-label="Five gold toucans flying round stained glass banana trees at dawn"></video>
+      <div><h3>WVY-23M learned it</h3><p>A language model trained from scratch, then fine-tuned to chat. It writes island scenes with birds, trees, materials and skies, and it can edit the scene when you ask for a change.</p>
+      <dl><div><dt>Weights</dt><dd>23,174,592</dd></div><div><dt>File</dt><dd>46 MB</dd></div><div><dt>Training</dt><dd>About 65 minutes</dd></div></dl>
+      <p class="small">Clip: “5 gold toucans around banana trees in stained glass at dawn”</p></div>
+    </article>
+    <article class="card" data-perch>
+      <video src="home/clips/b2-2.mp4" poster="home/img/b2-2.webp" muted loop playsinline preload="none" aria-label="A malachite giraffe walking on the savanna at night"></video>
+      <div><h3>SuperWVY-103B-Zero was calculated</h3><p>Nobody trained this one. Every weight was worked out from written rules, so it knows its words, materials and creatures from the first second.</p>
+      <dl><div><dt>Working weights</dt><dd>1,604,725</dd></div><div><dt>File</dt><dd>2.75 MB</dd></div><div><dt>Training</dt><dd>None</dd></div></dl>
+      <p class="small">Clip: “a giraffe at sunrise”, then “make it night”, then “make it malachite”</p></div>
+    </article>
+  </div>
+</div></section>
 
-<section class="band"><h2>Latest</h2><ul class="rows" data-posts="3"></ul><div class="actions"><a class="button plain" href="blog/">All posts</a><a class="button plain" href="models.html">Every model</a></div></section>
+<section id="zeros" data-sky="malachite">
+  <i class="p6 orb wide" data-mat="glass" data-z=".75"></i>
+  <div class="in">
+  <h2 data-perch data-dip=".2">It is not a real 103B model</h2>
+  <div class="split">
+    <p class="big">Lay the model out in full and it has 104,518,142,427 slots. Only 1,604,725 of them do any work. The rest are zero, and we never store them.</p>
+    <p>That was the experiment: how much can a model do when a person writes its weights and nearly everything is empty? Its true size is 1.6 million, and it should never be compared with a trained 103B model. An earlier build, SuperWVY-56B-Zero-1M, does it with 1,091,646 weights.</p>
+  </div>
+  <figure id="cloth" data-perch data-stay><canvas aria-label="A knitted cloth of 65,131 stitches with one gold stitch"></canvas>
+    <figcaption>This cloth has 65,131 stitches and one is gold. That is how much of the 103B is real. Point at it to look closer.</figcaption></figure>
+  <ul class="facts" data-perch data-star=".7"><li><b>26,684</b> words it can read</li><li><b>64</b> materials it can put on anything</li><li><b>161</b> creatures, each described by 39 numbers</li><li><b>437 of 441</b> checks passed, the same checks we used while building it</li></ul>
+</div></section>
 
-<section class="band"><div class="guide"><a href="threejs/"><img src="threejs/art/giraffes-at-sunrise.jpg" width="1600" height="900" alt="Two giraffes under an acacia tree at sunrise, below a painted sky, drawn in three.js" loading="lazy"></a><div><h2>Three.js for 3D artists</h2><p>What we learned making the art, written down. Form, light, 44 materials, characters, water, physics, cameras, film stock and explosions. Sixty examples run in the page, and you can change their code and watch what happens.</p><div class="actions"><a class="button" href="threejs/">Open the guide</a></div></div></div></section>
+<section id="training" data-sky="peach">
+  <i class="p7 orb wide" data-mat="leopard" data-z=".4"></i>
+  <i class="p8 orb wide" data-mat="knitgreen" data-z=".85"></i>
+  <div class="in">
+  <h2 data-perch data-dip=".2">How we trained WVY-23M</h2>
+  <p class="sub">It started as random numbers. Two stages on one NVIDIA A10G turned it into a model you can talk to.</p>
+  <ol class="steps">
+    <li data-perch><h3>Read raw scene files</h3><p>Pretraining ran for 2,912 steps at about 32,000 tokens a step. The model only had to guess the next piece of text. This is what it read:</p>
+      <div id="mix" role="img" aria-label="45% raw WVY World files, 40% generated short scenes, 15% knowledge text"><span class="p9"><b>45%</b>Raw WVY World files</span><span class="p10"><b>40%</b>Short scenes we generated</span><span class="p11"><b>15%</b>Facts</span></div></li>
+    <li data-perch><h3>Learn to hold a conversation</h3><p>Fine-tuning ran for about 15,800 more steps on freshly made chats: a request, a short reply, a working file, then edits. Only the model’s own replies counted toward its score, and the opening line counted five times as much, because that line decides what the scene will be.</p></li>
+    <li data-perch><h3>Sit an exam</h3><p>We gave it 230 questions and checked the files with code. It passed 92.6%, and 93.5% of its files matched the correct file character for character.</p>
+      <div id="exam"></div></li>
+  </ol>
+  <details><summary>Inside the model</summary><p>A decoder in the Llama style, written from scratch: 8 layers, 7 attention heads, width 448, feed-forward width 1,216, a context of 1,024 tokens and a vocabulary of 8,192 byte-level pieces. It uses RMSNorm, rotary positions, SwiGLU and tied embeddings. The learning rate was 0.0015 for pretraining and 0.0006 for fine-tuning.</p></details>
+</div></section>
 
-<section class="band"><h2>Join in</h2><div class="links" data-links></div></section>
+<section id="edits" data-sky="coral"><div class="in">
+  <h2 data-perch data-dip=".2">It can change its own scene</h2>
+  <p class="sub">Four messages in one chat. Each time it rewrote the file and kept everything we didn’t mention.</p>
+  <div class="chain"><div class="stage sticky" data-stay></div><ol class="says"></ol></div>
+</div></section>
+
+<section id="tests" data-sky="cream"><div class="in">
+  <h2 data-perch data-dip=".2">We tested both, and kept the misses</h2>
+  <p class="sub">We ran these on December 29, 2026. Every scene is the model’s first try, always picking its most likely next word, and no file was touched afterwards. We also used WVY-23M in its public chat and got the same answers.</p>
+  <div id="tally" class="two"></div>
+  <div class="tabs" role="group" aria-label="Show results for"><button data-m="a" aria-pressed="true">WVY-23M</button><button data-m="b" aria-pressed="false">SuperWVY-103B-Zero</button></div>
+  <div id="grid"></div>
+  <h3 class="mt" data-perch>What they say when there is no scene to make</h3>
+  <div id="talk"></div>
+</div></section>
+
+<section id="ask" data-sky="malachite">
+  <i class="p12 orb wide" data-mat="titanium" data-z=".5"></i>
+  <div class="in">
+  <h2 data-perch data-dip=".2">Now you ask</h2>
+  <p class="sub">Both models run right here on your own device. Nothing you type is sent anywhere.</p>
+  <div class="play" data-perch data-stay>
+    <form id="askform">
+      <fieldset><legend>Model</legend><label><input type="radio" name="m" id="m103" value="b" checked><span><b>SuperWVY-103B-Zero</b>2.75 MB, seconds per scene</span></label><label><input type="radio" name="m" id="m23" value="a"><span><b>WVY-23M</b>46 MB, about 20 seconds a scene</span></label></fieldset>
+      <label for="q">Your request</label><div class="row"><input id="q" autocomplete="off" maxlength="160" placeholder="a dragon"><button class="btn" id="send">Make it</button></div>
+      <div id="ideas"></div>
+      <div id="log" aria-live="polite"></div>
+    </form>
+    <div id="view" class="view"><p>Your scene will show up here.</p></div>
+  </div>
+</div></section>
+
+<section id="experiments" data-sky="peach">
+  <i class="p13 orb wide" data-mat="terrazzo" data-z=".35"></i>
+  <i class="p14 orb wide" data-mat="coral" data-z=".8"></i>
+  <div class="in">
+  <h2 data-perch data-dip=".2">Can a tiny model make something new?</h2>
+  <p class="sub">If a model only remembers, it is a slow way to copy files. So we hide some combinations during training, then ask for exactly those.</p>
+  <div class="card pad" data-perch data-stay><h3>WVY-3D-23m drew five things it had never seen</h3>
+    <p>It learned 25 objects in 6 styles, in three kinds of code. We hid five pairs, the gold squares below. Then we asked for them 240 times and 218 came out right, 91%. Pick a gold square to see what it drew first try.</p>
+    <div id="pairs"></div><div id="shown"></div></div>
+  <div class="exps" id="exps"></div>
+</div></section>
+
+<section id="datasets" data-sky="cream"><div class="in">
+  <h2 data-perch data-dip=".2">The art behind the models</h2>
+  <p class="sub">WVY-World-Art is our library of finished 3D pieces: 136 scenes and 1,250 separate objects, each object in its own file with a written description. Point at a picture for its name.</p>
+  </div>
+  <div id="wall" data-perch data-stay><div></div><p></p></div>
+  <div class="in"><div class="sets" id="sets"></div></div>
+</section>
+
+<section id="findings" data-sky="coral">
+  <i class="p15 orb wide" data-mat="cloud" data-z=".2"></i>
+  <div class="in">
+  <h2 data-perch data-dip=".2">What we know so far</h2>
+  <ul class="learn">
+    <li data-perch><h3>Tiny models do recombine</h3><p>Hidden pairs, new characters and new creature shapes come out right most of the time, on models from 1 to 23 million weights.</p></li>
+    <li data-perch><h3>Wording is the weak spot</h3><p>WVY-23M gets 100% on new combinations in familiar phrasing and 85% on phrasing it hasn’t seen. In our own test, loose requests lost a style or a sky more often than anything else.</p></li>
+    <li data-perch><h3>They drop things quietly</h3><p>Asked for eight pelicans, WVY-23M made three and didn’t say so. Its limit is five. A model should tell you when it can’t.</p></li>
+    <li data-perch><h3>Rules can stand in for training</h3><p>1.6 million calculated weights write a whole film scene in about eight seconds on a plain processor. The price is that it only knows what we wrote down.</p></li>
+  </ul>
+</div></section>
+<section id="more" data-sky="cream"><div class="in">
+  <h2 data-perch data-dip=".2">Read more of our research</h2>
+  <div class="reads">
+    <a class="card guide" data-perch href="threejs/"><img src="threejs/art/giraffes-at-sunrise.jpg" width="1600" height="900" alt="Two giraffes under an acacia tree at sunrise, drawn in three.js" loading="lazy"><div><h3>Three.js for 3D artists</h3><p>Everything we learned making the art, with sixty examples you can change and run.</p></div></a>
+    <ul class="pages">
+      <li><a href="3d.html"><b>3D</b><span>How we build models that make 3D art</span></a></li>
+      <li><a href="intelligence.html"><b>Intelligence</b><span>Look inside a model, connection by connection</span></a></li>
+      <li><a href="technology.html"><b>Technology</b><span>How to set a weight by hand</span></a></li>
+      <li><a href="superwvy.html"><b>SuperWVY-56B-Zero-1M</b><span>The earlier build, explained</span></a></li>
+      <li><a href="empty-56m.html"><b>Empty-56M</b><span>56 million zeros and a plan for them</span></a></li>
+      <li><a href="models.html"><b>Models</b><span>Every model and its scores</span></a></li>
+      <li><a href="film.html"><b>Film</b><span>Teaching a model what a shot is for</span></a></li>
+      <li><a href="music.html"><b>Music</b><span>Early tests, still in the works</span></a></li>
+      <li><a href="vision.html"><b>Vision</b><span>Why artists should be able to open a model and change it</span></a></li>
+    </ul>
+  </div>
+  <h3 class="mt" data-perch>From the blog</h3>
+  <ul class="posts" data-posts="3"></ul>
+  <p class="go"><a class="btn" href="blog/">All posts</a><a class="btn ghost" href="../chat.html">Open WVY Chat</a></p>
+</div></section>
 </main>
-<script src="../src/research/charts.js"></script>
+<footer data-sky="malachite"><div class="in"><p class="mark" data-perch data-star="1.3" data-dip=".2">WVY Research</p>
+  <nav aria-label="Links"><a href="https://huggingface.co/StarpowerTechnology/WVY-23M">WVY-23M on Hugging Face</a><a href="https://huggingface.co/spaces/StarpowerTechnology/WVY-Chat">Chat with WVY-23M</a><a href="https://github.com/StarpowerTechnology/wvy-23m">WVY-23M on GitHub</a><a href="https://huggingface.co/StarpowerTechnology/SuperWVY-103B-Zero-1.6M">SuperWVY-103B-Zero-1.6M</a><a href="../">WVY World home</a><a href="../3d.html">WVY World 3D</a><a href="../chat.html">WVY Chat</a></nav><div class="join" data-links></div></div></footer>
+
+<dialog id="player" aria-label="Scene"><div class="bar"><p></p><button id="shut">Close</button></div><div class="view"></div></dialog>
+<script src="../src/research/site.js" data-bare></script>
+<script type="module" src="home/js/site.js"></script>
 </body>
 </html>
